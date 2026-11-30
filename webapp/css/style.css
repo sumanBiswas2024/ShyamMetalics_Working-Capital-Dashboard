@@ -20,29 +20,57 @@ body,
 .topBar .sapMBarLeft {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: .8rem;
+}
+
+.brandCopy {
+    gap: .05rem;
 }
 
 .topTitle {
     color: #fff !important;
-    font-size: 1.16rem !important;
+    font-size: 1.08rem !important;
     font-weight: 600 !important;
+}
+
+.topSubtitle {
+    color: #c9d8e8 !important;
+    font-size: .68rem !important;
+    line-height: .8rem;
 }
 
 .topBar .sapMBtnIcon {
     color: #fff !important;
 }
 
+.scenarioSwitch {
+    min-width: 19rem;
+}
+
+.scenarioSwitch .sapMSegBBtn .sapMSegBBtnInner {
+    border-color: rgba(255,255,255,.35) !important;
+    background: rgba(255,255,255,.1) !important;
+    color: #e8f1fa !important;
+    font-size: .76rem;
+}
+
+.scenarioSwitch .sapMSegBBtnSel .sapMSegBBtnInner {
+    background: #fff !important;
+    color: #154b79 !important;
+    font-weight: 600;
+}
+
 .dashboardBody {
-    padding: .6rem 1.3rem 1.25rem;
-    gap: .55rem;
+    padding: .8rem 1.3rem 1.4rem;
+    gap: .75rem;
 }
 
 .filterPanel {
-    border: 0 !important;
-    border-bottom: 1px solid #d9e2ec !important;
-    box-shadow: none !important;
-    padding: .05rem 0 .75rem;
+    border: 1px solid #e1e8f0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 9px rgba(18,44,74,.06) !important;
+    background: #fff !important;
+    padding: .7rem .85rem;
 }
 
 .filterPanel .sapMPanelContent {
@@ -51,11 +79,12 @@ body,
 }
 
 .filterRow {
-    gap: .8rem;
+    gap: .7rem;
+    align-items: end;
 }
 
 .filterField {
-    width: 12.7rem;
+    width: 12rem;
 }
 
 .filterField.optional {
@@ -64,13 +93,13 @@ body,
 
 .filterField .sapMLabel {
     color: #334155;
-    font-size: .77rem;
+    font-size: .72rem;
     margin-bottom: .18rem;
 }
 
-.filterField .sapMInputBaseContentWrapper,
-.filterField .sapMSlt {
-    border-radius: 5px;
+.filterField .sapMSlt,
+.filterField .sapMInputBaseContentWrapper {
+    border-radius: 7px;
     border-color: #cbd5e1;
     background: #fff;
 }
@@ -78,6 +107,10 @@ body,
 .goButton {
     min-width: 4rem;
 }
+
+.resetButton { margin-left: -.35rem; }
+
+.scenarioView { gap: .8rem; }
 
 .kpiRow {
     display: flex;
@@ -339,6 +372,106 @@ body,
     padding: .35rem .2rem;
 }
 
+.profitCenterComparisonRow {
+    display: flex;
+    gap: .8rem;
+    align-items: stretch;
+}
+
+.profitCenterCompareCard,
+.keyObservationsCard,
+.profitCenterMatrixCard {
+    background: #fff;
+    border: 1px solid #e1e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 9px rgba(18,44,74,.06);
+    padding: .9rem 1rem;
+    box-sizing: border-box;
+}
+
+.profitCenterCompareCard {
+    flex: 1 1 69%;
+    min-width: 46rem;
+}
+
+.keyObservationsCard {
+    flex: 1 1 28%;
+    min-width: 18rem;
+    gap: .6rem;
+}
+
+.sectionHeading { gap: .6rem; margin-bottom: .55rem; }
+.sectionHeading .sapMTitle { margin: 0; color: #172b45; font-size: .92rem; font-weight: 650; }
+.sortControls { gap: .5rem; }
+.sortControls > .sapMText { color: #68798c; font-size: .7rem; }
+.profitCenterSort .sapMSegBBtn .sapMSegBBtnInner { font-size: .67rem; padding: 0 .5rem; }
+
+.profitCenterCompareTable .sapMListTblHeaderCell {
+    background: #f0f4f8;
+    padding: .35rem .4rem;
+    border-bottom: 1px solid #dce4ed;
+}
+
+.profitCenterCompareTable .sapMListTblHeaderCell .sapMText {
+    color: #52657b;
+    font-size: .65rem;
+    font-weight: 600;
+}
+
+.profitCenterCompareTable .sapMListTblCell { padding: .27rem .4rem; }
+.profitCenterCompareTable .sapMListTblRow { cursor: pointer; }
+.profitCenterNameCell { gap: .08rem; }
+.profitCenterNameCell .sapMText:first-child { color: #20364d; font-size: .7rem; font-weight: 700; }
+.profitCenterSubLabel { color: #8291a2 !important; font-size: .61rem !important; line-height: .78rem; }
+.barMetric { gap: .35rem; white-space: nowrap; }
+.barMetric .sapMPI { flex: 0 0 3.2rem; height: .42rem; min-height: .42rem; border: 0; border-radius: 99px; }
+.barMetric .sapMPIBar { border-radius: 99px; }
+.barMetric .sapMText { color: #293c51; font-size: .66rem; font-weight: 600; }
+.profitCenterCompareTable .sapMObjectNumberText,
+.profitCenterCompareTable .sapMObjectNumberUnit,
+.numericCell { color: #34495f; font-size: .68rem; font-weight: 600; }
+.profitCenterCompareTable .sapMListTblRow:last-child { background: #f5f8fb; font-weight: 700; }
+.profitCenterCompareTable .sapMListTblRow:last-child .sapMText,
+.profitCenterCompareTable .sapMListTblRow:last-child .sapMObjectNumberText { font-weight: 700; }
+
+.comparisonLegend { align-items: center; gap: .4rem .8rem; padding-top: .55rem; }
+.comparisonLegend .sapMFlexItem { display: flex; align-items: center; gap: .25rem; }
+.comparisonLegend .sapUiIcon { font-size: .48rem; }
+.comparisonLegend .sapMText { color: #6b7d91; font-size: .62rem; }
+.legendGreen { color: #16844a !important; }
+.legendOrange { color: #e56817 !important; }
+.legendBlue { color: #1374d1 !important; }
+.comparisonLegend .comparisonHint { color: #8795a5; }
+
+.keyObservationsCard > .sapMTitle { color: #172b45; font-size: .92rem; font-weight: 650; margin-bottom: .05rem; }
+.observationTile { gap: .08rem; padding: .6rem .7rem; border-radius: 8px; }
+.observationTile > .sapMText:first-child { color: #617389; font-size: .66rem; font-weight: 600; }
+.observationTile .sapMObjectNumberText { font-size: 1.12rem; font-weight: 700; }
+.observationTile .sapMObjectNumberUnit { font-size: .7rem; font-weight: 600; }
+.observationTile > .sapMText:last-child { color: #53667b; font-size: .62rem; line-height: .9rem; }
+.blueObservation { background: #eaf4ff; }
+.blueObservation .sapMObjectNumberText,.blueObservation .sapMObjectNumberUnit { color: #155ea6; }
+.orangeObservation { background: #fff2e7; }
+.orangeObservation .sapMObjectNumberText,.orangeObservation .sapMObjectNumberUnit { color: #bd570d; }
+.greenObservation { background: #eaf6ec; }
+.greenObservation .sapMObjectNumberText,.greenObservation .sapMObjectNumberUnit { color: #16844a; }
+.observationNote { color: #77889a; font-size: .65rem; line-height: .95rem; padding: .1rem .1rem 0; }
+
+.profitCenterMatrixCard { margin-top: .05rem; overflow: hidden; }
+.matrixHeading { margin-bottom: .7rem; }
+.matrixSubtitle { margin-top: .1rem; color: #75869a; font-size: .66rem; }
+.exportButton .sapMBtnInner { border-color: #c5d7e9; border-radius: 6px; color: #1765a4; font-size: .7rem; }
+.profitCenterMatrix { min-width: 68rem; }
+.profitCenterMatrix .sapUiTableColHdrCnt,
+.profitCenterMatrix .sapUiTableHeaderDataCell { background: #eef3f7; }
+.profitCenterMatrix .sapUiTableHeaderDataCell .sapMLabel,
+.profitCenterMatrix .sapUiTableHeaderDataCell .sapMText { color: #52657b; font-size: .66rem; font-weight: 650; }
+.profitCenterMatrix .sapUiTableCell .sapMText { color: #31455a; font-size: .68rem; }
+.profitCenterMatrix .sapUiTableCell { border-bottom-color: #e7edf3; }
+.matrixColumnLabel { align-items: flex-end; gap: .05rem; }
+.matrixColumnLabel .sapMText:first-child { color: #34495f; font-size: .66rem; font-weight: 700; }
+.matrixFootnote { padding-top: .55rem; color: #8190a0; font-size: .62rem; }
+
 @media (max-width: 900px) {
     .dashboardBody {
         padding: .6rem;
@@ -367,4 +500,32 @@ body,
     .positionTable {
         height: 24rem !important;
     }
+    .topBar { padding: 0 .55rem; }
+    .topBar .sapMBarMiddle { position: static; transform: none; }
+    .topBar .sapMBarPH { display: flex; justify-content: space-between; gap: .5rem; }
+    .scenarioSwitch { min-width: 15rem; }
+    .filterScenarioField { width: 100%; }
+    .profitCenterCompareCard,
+    .keyObservationsCard { min-width: 100%; }
+    .profitCenterComparisonRow > * { min-width: 100%; }
+    .profitCenterSort .sapMSegBBtn .sapMSegBBtnInner { padding: 0 .28rem; }
+    .profitCenterMatrix { min-width: 68rem; }
+}
+
+@media (max-width: 600px) {
+    .topBar { height: auto; min-height: 4.2rem; }
+    .topBar .sapMBarPH { flex-wrap: wrap; padding: .35rem 0; }
+    .topBar .sapMBarLeft { flex: 1 1 60%; }
+    .topBar .sapMBarMiddle { order: 3; flex: 1 1 100%; }
+    .topBar .sapMBarRight { flex: 0 0 auto; }
+    .scenarioSwitch { width: 100%; }
+    .scenarioSwitch .sapMSegBBtn .sapMSegBBtnInner { font-size: .68rem; }
+    .filterField,
+    .filterField.optional { width: 100%; }
+    .filterRow .goButton,
+    .filterRow .resetButton { flex: 1 1 auto; }
+    .sectionHeading { align-items: flex-start; }
+    .sortControls { width: 100%; justify-content: space-between; }
+    .profitCenterCompareCard { overflow-x: auto; }
+    .profitCenterCompareTable { min-width: 43rem; }
 }

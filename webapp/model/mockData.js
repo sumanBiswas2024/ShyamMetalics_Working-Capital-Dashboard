@@ -2,6 +2,37 @@ sap.ui.define([], function() {
 	"use strict";
 
 	// Demo figures follow the supplied SAP GUI report screenshot (amounts in Crores).
+	var aProfitCenterMaster = [
+		["PC1100", "Domestic Sales"], ["PC1200", "Export Sales"], ["PC1300", "Spares & Service"],
+		["PC1400", "Projects"], ["PC1500", "Retail"], ["PC1600", "Corporate"],
+		["PC1700", "Infrastructure"], ["PC1800", "Logistics"], ["PC1900", "Energy"], ["PC2000", "Other Operations"]
+	];
+	var aWeights = [0.15, 0.14, 0.13, 0.12, 0.11, 0.10, 0.09, 0.07, 0.05, 0.04];
+	var mMockTotals = {
+		debtors: 82.39, inventory: 25, stores: 10,
+		creditors: 38, advance: 18, bankFinanced: 156.92, lcImport: 22, lcDomestic: 83.92,
+		treds: 15, wcdl: 20, ccAccount: 16
+	};
+	var mAllocated = {};
+	var aProfitCenterEntitySet = aProfitCenterMaster.map(function(aMaster, i) {
+		var oRecord = { code: aMaster[0], name: aMaster[1] };
+		Object.keys(mMockTotals).forEach(function(sField) {
+			var nValue = i === aWeights.length - 1 ? +(mMockTotals[sField] - (mAllocated[sField] || 0)).toFixed(2) : +((mMockTotals[sField] * aWeights[i]).toFixed(2));
+			oRecord[sField] = nValue;
+			mAllocated[sField] = (mAllocated[sField] || 0) + nValue;
+		});
+		oRecord.assets = +(oRecord.debtors + oRecord.inventory + oRecord.stores).toFixed(2);
+		oRecord.liabilities = +(oRecord.creditors + oRecord.advance + oRecord.lcImport + oRecord.lcDomestic + oRecord.treds + oRecord.wcdl + oRecord.ccAccount).toFixed(2);
+		return oRecord;
+	});
+	var oTotalEntity = Object.assign({
+		companyCode: "1000", asOf: "31.03.2024", currency: "Cr."
+	}, mMockTotals);
+	oTotalEntity.assets = oTotalEntity.debtors + oTotalEntity.inventory + oTotalEntity.stores;
+	oTotalEntity.liabilities = oTotalEntity.creditors + oTotalEntity.advance + oTotalEntity.lcImport + oTotalEntity.lcDomestic + oTotalEntity.treds + oTotalEntity.wcdl + oTotalEntity.ccAccount;
+	oTotalEntity.nwc = oTotalEntity.assets - oTotalEntity.liabilities;
+	oTotalEntity.ratio = oTotalEntity.assets / oTotalEntity.liabilities;
+	oTotalEntity.debtorShare = oTotalEntity.debtors / oTotalEntity.assets * 100;
 	return {
 		companies: [
 			{ code: "1000", name: "Shyam Metalics and Energy Ltd." },
@@ -10,13 +41,13 @@ sap.ui.define([], function() {
 		companyCode: "1000",
 		postingDateFrom: "01.01.2024",
 		postingDateTo: "31.03.2024",
-		assets: "117.39",
-		liabilities: "212.92",
-		nwc: "-95.53",
-		ratio: "0.55",
-		debtors: "82.39",
-		inventory: "25.00",
-		stores: "10.00",
+		assets: oTotalEntity.assets.toFixed(2),
+		liabilities: oTotalEntity.liabilities.toFixed(2),
+		nwc: oTotalEntity.nwc.toFixed(2),
+		ratio: oTotalEntity.ratio.toFixed(2),
+		debtors: oTotalEntity.debtors.toFixed(2),
+		inventory: oTotalEntity.inventory.toFixed(2),
+		stores: oTotalEntity.stores.toFixed(2),
 		creditors: "38.00",
 		advance: "18.00",
 		bankFinanced: "156.92",
@@ -25,8 +56,14 @@ sap.ui.define([], function() {
 		treds: "15.00",
 		wcdl: "20.00",
 		ccAccount: "16.00",
-		debtorShare: "70.18",
+		debtorShare: oTotalEntity.debtorShare.toFixed(2),
 		asOf: "31.03.2024",
+		// Mock OData-like entity sets: replace these arrays with the corresponding backend entity sets.
+		entitySets: {
+			TotalWorkingCapital: [oTotalEntity],
+			ProfitCenterWorkingCapital: aProfitCenterEntitySet
+		},
+		profitCenters: aProfitCenterEntitySet,
 		comparisonData: [
 			{ category: "Net Working Capital", currentAssets: 117.39, currentLiabilities: 212.92 }
 		],

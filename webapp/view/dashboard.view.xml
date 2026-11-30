@@ -6,8 +6,16 @@
 			<Page showHeader="false" class="wcPage">
 				<content>
 					<Bar class="topBar">
-						<contentLeft><Image src="https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg" width="3.8rem"/><Title text="Working Capital Position" level="H1" class="topTitle"/></contentLeft>
-						<contentRight><Button icon="sap-icon://search" type="Transparent"/><Button icon="sap-icon://bell" type="Transparent"/><Avatar initials="SM" displaySize="XS" backgroundColor="Accent6"/></contentRight>
+						<contentLeft>
+							<Image src="https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg" width="3.5rem"/>
+							<VBox class="brandCopy"><Title text="Working Capital Position" level="H1" class="topTitle"/><Text text="Liquidity overview" class="topSubtitle"/></VBox>
+						</contentLeft>
+						<contentMiddle>
+							<SegmentedButton id="scenarioSelector" selectedKey="company" selectionChange="onScenarioChange" class="scenarioSwitch">
+								<items><SegmentedButtonItem key="company" text="Company-wide"/><SegmentedButtonItem key="profitCenter" text="Profit Center Wise"/></items>
+							</SegmentedButton>
+						</contentMiddle>
+						<contentRight><Button icon="sap-icon://search" type="Transparent" tooltip="Search"/><Button icon="sap-icon://bell" type="Transparent" tooltip="Notifications"/><Avatar initials="SM" displaySize="XS" backgroundColor="Accent6"/></contentRight>
 					</Bar>
 					<VBox class="dashboardBody">
 						<Panel class="filterPanel" backgroundDesign="Transparent">
@@ -16,15 +24,19 @@
 									<VBox class="filterField"><Label text="Company Code" required="true"/><Input id="companyCode" value="1000" placeholder="Select company code" showValueHelp="true" valueHelpRequest="onCompanyHelp"/></VBox>
 									<VBox class="filterField"><Label text="Posting Date From" required="true"/><DatePicker id="dateFrom" value="01.01.2024" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
 									<VBox class="filterField"><Label text="Posting Date To" required="true"/><DatePicker id="dateTo" value="31.03.2024" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
-									<Button text="Go" type="Emphasized" press="onGo" class="goButton"/><Button text="Reset" type="Transparent" press="onReset"/>
+									<VBox class="filterField optional profitCenterFilterField" visible="{dashboard>/isProfitCenterScenario}"><Label text="Profit Centers"/>
+										<MultiComboBox id="profitCenterFilter" selectedKeys="{dashboard>/selectedProfitCenterKeys}" selectionChange="onProfitCenterChange"
+											items="{dashboard>/profitCenterOptions}" placeholder="Select one or more profit centers"><core:Item key="{dashboard>code}" text="{dashboard>label}"/></MultiComboBox>
+									</VBox>
+									<Button text="Go" type="Emphasized" press="onGo" class="goButton"/><Button text="Reset" type="Transparent" press="onReset" class="resetButton"/>
 								</HBox>
 							</content>
 						</Panel>
 						<HBox class="kpiRow" wrap="Wrap">
 							<VBox class="kpiCard green"><Text text="Current Assets (Net)"/>
-								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://wallet"/><ObjectNumber number="{dashboard>/assets}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://wallet"/><ObjectNumber number="{dashboard>/assets}" unit="Cr."/></HBox><Text text="{dashboard>/kpiScope}" class="kpiFoot"/></VBox>
 							<VBox class="kpiCard orange"><Text text="Current Liabilities (Net)"/>
-								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://receipt"/><ObjectNumber number="{dashboard>/liabilities}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://receipt"/><ObjectNumber number="{dashboard>/liabilities}" unit="Cr."/></HBox><Text text="{dashboard>/kpiScope}" class="kpiFoot"/></VBox>
 							<VBox class="kpiCard blue"><Text text="Net Working Capital"/>
 								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://business-objects-experience"/><ObjectNumber number="{dashboard>/nwc}" unit="Cr."/></HBox><Text text="Assets less liabilities" class="kpiFoot"/></VBox>
 							<VBox class="kpiCard purple"><Text text="Working Capital Ratio"/>
@@ -32,98 +44,170 @@
 							<VBox class="kpiCard teal"><Text text="Debtors (Net of Advances)"/>
 								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://group"/><ObjectNumber number="{dashboard>/debtors}" unit="Cr."/></HBox><Text text="{dashboard>/debtorShare}% of current assets" class="kpiFoot"/></VBox>
 						</HBox>
-						<HBox class="chartRow" wrap="Wrap">
-							<VBox class="chartCard compareCard"><Title text="Current Assets vs Current Liabilities (Net)" level="H3"/>
-								<chart:ChartContainer id="comparisonContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
-									showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
-									<chart:content>
-										<chart:ChartContainerContent title="Assets vs Liabilities" icon="sap-icon://horizontal-bar-chart">
-											<chart:content>
-												<viz:VizFrame id="comparisonChart" vizType="column" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
-													<viz:dataset>
-														<viz.data:FlattenedDataset data="{dashboard>/comparisonData}">
-															<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>category}"/></viz.data:dimensions>
-															<viz.data:measures><viz.data:MeasureDefinition name="Current Assets" value="{dashboard>currentAssets}"/><viz.data:MeasureDefinition name="Current Liabilities" value="{dashboard>currentLiabilities}"/></viz.data:measures>
-														</viz.data:FlattenedDataset>
-													</viz:dataset>
-													<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Current Assets,Current Liabilities"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Category"/></viz:feeds>
-												</viz:VizFrame>
-											</chart:content>
-										</chart:ChartContainerContent>
-									</chart:content>
-								</chart:ChartContainer>
-								<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/comparisonLegend}">
-									<items>
-										<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>label}"/></HBox>
-									</items>
-								</FlexBox>
-							</VBox>
-							<VBox class="chartCard"><Title text="Current Assets Composition" level="H3"/>
-								<chart:ChartContainer id="assetContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
-									showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
-									<chart:content>
-										<chart:ChartContainerContent title="Asset composition" icon="sap-icon://donut-chart">
-											<chart:content>
-												<viz:VizFrame id="assetChart" vizType="donut" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
-													<viz:dataset>
-														<viz.data:FlattenedDataset data="{dashboard>/assetComposition}">
-															<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>legend}"/></viz.data:dimensions>
-															<viz.data:measures><viz.data:MeasureDefinition name="Amount (In Crores)" value="{dashboard>amount}"/></viz.data:measures>
-														</viz.data:FlattenedDataset>
-													</viz:dataset>
-													<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Amount (In Crores)"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/></viz:feeds>
-												</viz:VizFrame>
-											</chart:content>
-										</chart:ChartContainerContent>
-									</chart:content>
-								</chart:ChartContainer>
-								<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/assetComposition}">
-									<items>
-										<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>legend}"/></HBox>
-									</items>
-								</FlexBox>
-							</VBox>
-							<VBox class="chartCard"><Title text="Current Liabilities Composition" level="H3"/>
-								<chart:ChartContainer id="liabilityContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
-									showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
-									<chart:content>
-										<chart:ChartContainerContent title="Liability composition" icon="sap-icon://donut-chart">
-											<chart:content>
-												<viz:VizFrame id="liabilityChart" vizType="donut" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
-													<viz:dataset>
-														<viz.data:FlattenedDataset data="{dashboard>/liabilityComposition}">
-															<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>legend}"/></viz.data:dimensions>
-															<viz.data:measures><viz.data:MeasureDefinition name="Amount (In Crores)" value="{dashboard>amount}"/></viz.data:measures>
-														</viz.data:FlattenedDataset>
-													</viz:dataset>
-													<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Amount (In Crores)"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/></viz:feeds>
-												</viz:VizFrame>
-											</chart:content>
-										</chart:ChartContainerContent>
-									</chart:content>
-								</chart:ChartContainer>
-								<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/liabilityComposition}">
-									<items>
-										<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>legend}"/></HBox>
-									</items>
-								</FlexBox>
-							</VBox>
-						</HBox>
-						<HBox class="detailRow" wrap="Wrap">
-							<VBox class="bridgeCard"><Title text="Working Capital Bridge (In Crores)" level="H3"/>
-								<VBox class="bridgePlot"><core:HTML id="bridgeChart" content="{dashboard>/bridgeSvg}" preferDOM="false"/></VBox>
-							</VBox>
-							<VBox class="tableCard"><Title text="Working Capital Position (In Crores)" level="H3"/>
-								<table:Table id="positionTable" rows="{dashboard>/rows}" visibleRowCount="12" rowHeight="28" columnHeaderHeight="36" selectionMode="None" enableColumnReordering="false" width="100%" class="positionTable">
+						<VBox id="companyScenarioView" visible="{dashboard>/isCompanyScenario}" class="scenarioView">
+							<HBox class="chartRow" wrap="Wrap">
+								<VBox class="chartCard compareCard"><Title text="Current Assets vs Current Liabilities (Net)" level="H3"/>
+									<chart:ChartContainer id="comparisonContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
+										showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
+										<chart:content>
+											<chart:ChartContainerContent title="Assets vs Liabilities" icon="sap-icon://horizontal-bar-chart">
+												<chart:content>
+													<viz:VizFrame id="comparisonChart" vizType="column" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
+														<viz:dataset>
+															<viz.data:FlattenedDataset data="{dashboard>/comparisonData}">
+																<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>category}"/></viz.data:dimensions>
+																<viz.data:measures><viz.data:MeasureDefinition name="Current Assets" value="{dashboard>currentAssets}"/><viz.data:MeasureDefinition name="Current Liabilities" value="{dashboard>currentLiabilities}"/></viz.data:measures>
+															</viz.data:FlattenedDataset>
+														</viz:dataset>
+														<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Current Assets,Current Liabilities"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Category"/></viz:feeds>
+													</viz:VizFrame>
+												</chart:content>
+											</chart:ChartContainerContent>
+										</chart:content>
+									</chart:ChartContainer>
+									<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/comparisonLegend}">
+										<items>
+											<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>label}"/></HBox>
+										</items>
+									</FlexBox>
+								</VBox>
+								<VBox class="chartCard"><Title text="Current Assets Composition" level="H3"/>
+									<chart:ChartContainer id="assetContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
+										showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
+										<chart:content>
+											<chart:ChartContainerContent title="Asset composition" icon="sap-icon://donut-chart">
+												<chart:content>
+													<viz:VizFrame id="assetChart" vizType="donut" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
+														<viz:dataset>
+															<viz.data:FlattenedDataset data="{dashboard>/assetComposition}">
+																<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>legend}"/></viz.data:dimensions>
+																<viz.data:measures><viz.data:MeasureDefinition name="Amount (In Crores)" value="{dashboard>amount}"/></viz.data:measures>
+															</viz.data:FlattenedDataset>
+														</viz:dataset>
+														<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Amount (In Crores)"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/></viz:feeds>
+													</viz:VizFrame>
+												</chart:content>
+											</chart:ChartContainerContent>
+										</chart:content>
+									</chart:ChartContainer>
+									<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/assetComposition}">
+										<items>
+											<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>legend}"/></HBox>
+										</items>
+									</FlexBox>
+								</VBox>
+								<VBox class="chartCard"><Title text="Current Liabilities Composition" level="H3"/>
+									<chart:ChartContainer id="liabilityContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
+										showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
+										<chart:content>
+											<chart:ChartContainerContent title="Liability composition" icon="sap-icon://donut-chart">
+												<chart:content>
+													<viz:VizFrame id="liabilityChart" vizType="donut" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
+														<viz:dataset>
+															<viz.data:FlattenedDataset data="{dashboard>/liabilityComposition}">
+																<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>legend}"/></viz.data:dimensions>
+																<viz.data:measures><viz.data:MeasureDefinition name="Amount (In Crores)" value="{dashboard>amount}"/></viz.data:measures>
+															</viz.data:FlattenedDataset>
+														</viz:dataset>
+														<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Amount (In Crores)"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/></viz:feeds>
+													</viz:VizFrame>
+												</chart:content>
+											</chart:ChartContainerContent>
+										</chart:content>
+									</chart:ChartContainer>
+									<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/liabilityComposition}">
+										<items>
+											<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>legend}"/></HBox>
+										</items>
+									</FlexBox>
+								</VBox>
+							</HBox>
+							<HBox class="detailRow" wrap="Wrap">
+								<VBox class="bridgeCard"><Title text="Working Capital Bridge (In Crores)" level="H3"/>
+									<VBox class="bridgePlot"><core:HTML id="bridgeChart" content="{dashboard>/bridgeSvg}" preferDOM="false"/></VBox>
+								</VBox>
+								<VBox class="tableCard"><Title text="Working Capital Position (In Crores)" level="H3"/>
+									<table:Table id="positionTable" rows="{dashboard>/rows}" visibleRowCount="12" rowHeight="28" columnHeaderHeight="36" selectionMode="None"
+										enableColumnReordering="false" width="100%" class="positionTable">
+										<table:rowSettingsTemplate><table:RowSettings highlight="{dashboard>highlight}"/></table:rowSettingsTemplate>
+										<table:columns>
+											<table:Column width="2.5rem" hAlign="Begin"><Label text="No."/>
+												<table:template><Text text="{dashboard>sr}"/></table:template>
+											</table:Column>
+											<table:Column width="12rem" hAlign="Begin"><Label text="Particulars"/>
+												<table:template><Text text="{dashboard>label}" wrapping="false"/></table:template>
+											</table:Column>
+											<table:Column width="5.5rem" hAlign="End"><Label text="Amount"/>
+												<table:template><ObjectNumber number="{dashboard>amount}" state="{dashboard>state}"/></table:template>
+											</table:Column>
+										</table:columns>
+									</table:Table>
+								</VBox>
+							</HBox>
+						</VBox>
+						<VBox id="profitCenterScenarioView" visible="{dashboard>/isProfitCenterScenario}" class="scenarioView profitCenterView">
+							<HBox class="profitCenterComparisonRow" wrap="Wrap" alignItems="Stretch">
+								<VBox class="profitCenterCompareCard">
+									<HBox class="sectionHeading" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+										<Title text="Profit Center Comparison (In Crores)" level="H3"/>
+										<HBox class="sortControls" alignItems="Center"><Text text="Sort by"/>
+											<SegmentedButton selectedKey="{dashboard>/profitCenterSort}" selectionChange="onProfitCenterSortChange" class="profitCenterSort">
+												<items><SegmentedButtonItem key="nwc" text="NWC"/><SegmentedButtonItem key="assets" text="Assets"/><SegmentedButtonItem key="liabilities" text="Liabilities"/><SegmentedButtonItem key="ratio" text="Ratio"/></items>
+											</SegmentedButton>
+										</HBox>
+									</HBox>
+									<Table items="{dashboard>/profitCenterComparison}" class="profitCenterCompareTable" itemPress="onProfitCenterRowPress" fixedLayout="true">
+										<columns>
+											<Column width="8rem"><Text text="Profit Center"/></Column>
+											<Column width="8rem"><Text text="Current Assets"/></Column>
+											<Column width="8rem"><Text text="Current Liabilities"/></Column>
+											<Column width="9rem"><Text text="Net Working Capital"/></Column>
+											<Column width="5.5rem" hAlign="End"><Text text="Share of NWC"/></Column>
+											<Column width="4.5rem" hAlign="End"><Text text="WC Ratio"/></Column>
+										</columns>
+										<items>
+											<ColumnListItem type="{dashboard>rowType}" highlight="{dashboard>highlight}">
+												<cells>
+													<VBox class="profitCenterNameCell"><Text text="{dashboard>code}"/><Text text="{dashboard>name}" class="profitCenterSubLabel"/></VBox>
+													<HBox class="barMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>assetsBar}" showValue="false" displayValue="" width="3.2rem" state="Success"/><Text text="{dashboard>assetsDisplay}"/></HBox>
+													<HBox class="barMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>liabilitiesBar}" showValue="false" displayValue="" width="3.2rem" state="Warning"/><Text text="{dashboard>liabilitiesDisplay}"/></HBox>
+													<HBox class="barMetric nwcMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>nwcBar}" showValue="false" displayValue="" width="3.2rem" state="Information"/><Text text="{dashboard>nwcDisplay}"/></HBox>
+													<Text text="{dashboard>shareDisplay}" class="numericCell"/>
+													<ObjectNumber number="{dashboard>ratioDisplay}" unit="x" state="{dashboard>ratioState}"/>
+												</cells>
+											</ColumnListItem>
+										</items>
+									</Table>
+									<HBox class="comparisonLegend" wrap="Wrap">
+										<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendGreen"/><Text text="Current Assets"/></HBox>
+										<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendOrange"/><Text text="Current Liabilities"/></HBox>
+										<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendBlue"/><Text text="Net Working Capital"/></HBox><Text text="Bars are scaled within each column · Select a profit center row to update the KPI cards" class="comparisonHint"/></HBox>
+								</VBox>
+								<VBox class="keyObservationsCard">
+									<Title text="Key Observations" level="H3"/>
+									<VBox class="observationTile blueObservation"><Text text="Concentration"/><ObjectNumber number="{dashboard>/topThreeShare}" unit="%"/><Text text="of NWC sits in top 3 PCs ({dashboard>/topThreeCodes})"/></VBox>
+									<VBox class="observationTile orangeObservation"><Text text="Lowest WC ratio"/><ObjectNumber number="{dashboard>/lowestRatio}" unit="{= 'x · ' + ${dashboard>/lowestRatioCode}}"/><Text text="{= ${dashboard>/lowestRatioName} + ' · lowest selected ratio' }"/></VBox>
+									<VBox class="observationTile greenObservation"><Text text="Highest WC ratio"/><ObjectNumber number="{dashboard>/highestRatio}" unit="{= 'x · ' + ${dashboard>/highestRatioCode}}"/><Text text="{= ${dashboard>/highestRatioName} + ' · strongest working capital ratio' }"/></VBox>
+									<Text text="Compare profit centers to identify concentration and potential working capital opportunities." class="observationNote"/>
+								</VBox>
+							</HBox>
+							<VBox class="profitCenterMatrixCard">
+								<HBox class="sectionHeading matrixHeading" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+									<VBox><Title text="Working Capital Position – Profit Center Wise (In Crores)" level="H3"/><Text text="Detailed balances by profit center and total" class="matrixSubtitle"/></VBox><Button text="Export to Excel" type="Transparent" icon="sap-icon://excel-attachment" press="onExportProfitCenter" class="exportButton"/></HBox>
+								<table:Table id="profitCenterPositionTable" rows="{dashboard>/profitCenterPositionRows}" visibleRowCount="12" rowHeight="28"
+									columnHeaderHeight="42" fixedColumnCount="1" selectionMode="None" enableColumnReordering="false" width="100%"
+									class="positionTable profitCenterMatrix">
 									<table:rowSettingsTemplate><table:RowSettings highlight="{dashboard>highlight}"/></table:rowSettingsTemplate>
 									<table:columns>
-										<table:Column width="2.5rem" hAlign="Begin"><Label text="No."/><table:template><Text text="{dashboard>sr}"/></table:template></table:Column>
-										<table:Column width="12rem" hAlign="Begin"><Label text="Particulars"/><table:template><Text text="{dashboard>label}" wrapping="false"/></table:template></table:Column>
-										<table:Column width="5.5rem" hAlign="End"><Label text="Amount"/><table:template><ObjectNumber number="{dashboard>amount}" state="{dashboard>state}"/></table:template></table:Column>
+										<table:Column width="14rem" hAlign="Begin"><Label text="Particulars"/>
+											<table:template><Text text="{dashboard>label}" wrapping="false"/></table:template>
+										</table:Column>
 									</table:columns>
 								</table:Table>
+								<Text text="Profit-center split is sample data for layout only. Particulars column stays fixed while profit centers scroll."
+									class="matrixFootnote"/>
 							</VBox>
-						</HBox>
+						</VBox>
 						<Text text="All amounts are in Crores | As on {dashboard>/asOf} | Demo data" class="footerNote"/>
 					</VBox>
 				</content>
