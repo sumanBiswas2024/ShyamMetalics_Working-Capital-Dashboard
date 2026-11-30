@@ -80,18 +80,19 @@ sap.ui.define([
 			aChartSettings.forEach(function(oSetting) {
 				var oChart = this.byId(oSetting.id);
 				if (oChart) {
-					var bDonut = oSetting.id !== "comparisonChart";
+					var bDonut = oSetting.id === "assetChart" || oSetting.id === "liabilityChart";
+						var oPlotArea = {
+							dataLabel: bDonut ? { visible: true, type: "percentage", hideWhenOverlap: false } : { visible: true, type: "value", hideWhenOverlap: false, formatString: "#,##0.00" },
+							colorPalette: oSetting.palette
+						};
 					oChart.setVizProperties({
 						title: { visible: false },
 						legend: { visible: false },
-						plotArea: {
-							dataLabel: bDonut ? { visible: true, type: "percentage", hideWhenOverlap: false } : { visible: true, type: "value", hideWhenOverlap: false, formatString: "#,##0.00" },
-							colorPalette: oSetting.palette
-						},
+							plotArea: oPlotArea,
 						valueAxis: { title: { visible: false }, label: { visible: true, formatString: "#,##0" } },
-						categoryAxis: { title: { visible: false }, label: { visible: true, hideWhenOverlap: false } }
+							categoryAxis: { title: { visible: false }, label: { visible: true, hideWhenOverlap: false, style: { fontSize: "12px" } } }
 					});
-					if (oSetting.id !== "comparisonChart") {
+					if (bDonut) {
 						oChart.setVizScales([{ feed: "color", palette: oSetting.palette }]);
 					}
 					var oPopover = new VizPopover();

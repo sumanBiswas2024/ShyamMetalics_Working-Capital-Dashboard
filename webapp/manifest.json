@@ -47,6 +47,7 @@
 				"sap.m": {},
 				"sap.suite.ui.commons": {},
 				"sap.viz": {},
+				"sap.ui.table": {},
 				"sap.ui.comp": {},
 				"sap.ui.core": {},
 				"sap.ui.layout": {},

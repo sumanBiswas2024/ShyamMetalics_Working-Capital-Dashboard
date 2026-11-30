@@ -1,6 +1,6 @@
 <mvc:View controllerName="Z_Working_Capital_Shyam_Metalics.controller.dashboard" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"
 	xmlns:core="sap.ui.core" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:viz="sap.viz.ui5.controls" xmlns:viz.data="sap.viz.ui5.data"
-	xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds" xmlns:chart="sap.suite.ui.commons">
+	xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds" xmlns:chart="sap.suite.ui.commons" xmlns:table="sap.ui.table">
 	<App class="wcApp">
 		<pages>
 			<Page showHeader="false" class="wcPage">
@@ -114,20 +114,14 @@
 								<VBox class="bridgePlot"><core:HTML id="bridgeChart" content="{dashboard>/bridgeSvg}" preferDOM="false"/></VBox>
 							</VBox>
 							<VBox class="tableCard"><Title text="Working Capital Position (In Crores)" level="H3"/>
-								<ScrollContainer height="24rem" vertical="true" horizontal="false" class="positionScroll">
-									<Table items="{dashboard>/rows}" class="positionTable">
-										<columns>
-											<Column width="3rem"><Text text="No."/></Column>
-											<Column><Text text="Particulars"/></Column>
-											<Column hAlign="End" width="6rem"><Text text="Amount"/></Column>
-										</columns>
-										<items>
-											<ColumnListItem highlight="{dashboard>highlight}">
-												<cells><Text text="{dashboard>sr}"/><Text text="{dashboard>label}"/><ObjectNumber number="{dashboard>amount}" state="{dashboard>state}"/></cells>
-											</ColumnListItem>
-										</items>
-									</Table>
-								</ScrollContainer>
+								<table:Table id="positionTable" rows="{dashboard>/rows}" visibleRowCount="12" rowHeight="28" columnHeaderHeight="36" selectionMode="None" enableColumnReordering="false" width="100%" class="positionTable">
+									<table:rowSettingsTemplate><table:RowSettings highlight="{dashboard>highlight}"/></table:rowSettingsTemplate>
+									<table:columns>
+										<table:Column width="2.5rem" hAlign="Begin"><Label text="No."/><table:template><Text text="{dashboard>sr}"/></table:template></table:Column>
+										<table:Column width="12rem" hAlign="Begin"><Label text="Particulars"/><table:template><Text text="{dashboard>label}" wrapping="false"/></table:template></table:Column>
+										<table:Column width="5.5rem" hAlign="End"><Label text="Amount"/><table:template><ObjectNumber number="{dashboard>amount}" state="{dashboard>state}"/></table:template></table:Column>
+									</table:columns>
+								</table:Table>
 							</VBox>
 						</HBox>
 						<Text text="All amounts are in Crores | As on {dashboard>/asOf} | Demo data" class="footerNote"/>

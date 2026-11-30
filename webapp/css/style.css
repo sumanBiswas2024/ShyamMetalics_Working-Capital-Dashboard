@@ -302,18 +302,18 @@ body,
     height: 100%;
 }
 
-.positionScroll {
+.positionTable {
     width: 100%;
     border-radius: 6px;
 }
 
-.positionTable .sapMListTblHeaderCell {
+.positionTable .sapUiTableColHdrCnt,
+.positionTable .sapUiTableHeaderDataCell {
     background: #f2f5f9;
-    padding: .18rem .3rem;
 }
 
-.positionTable .sapMListTblCell {
-    padding: .12rem .3rem;
+.positionTable .sapUiTableCell {
+    padding: .08rem .25rem;
 }
 
 .positionTable .sapMText,
@@ -321,15 +321,15 @@ body,
     font-size: .64rem;
 }
 
-.positionTable .sapMLIBHighlightSuccess {
+.positionTable .sapUiTableRowHighlightSuccess {
     background: #398f32;
 }
 
-.positionTable .sapMLIBHighlightWarning {
+.positionTable .sapUiTableRowHighlightWarning {
     background: #ef7b20;
 }
 
-.positionTable .sapMLIBHighlightInformation {
+.positionTable .sapUiTableRowHighlightInformation {
     background: #2565ad;
 }
 
@@ -364,7 +364,7 @@ body,
     .bridgePlot {
         height: 23rem;
     }
-    .positionScroll {
-        height: 23rem !important;
+    .positionTable {
+        height: 24rem !important;
     }
 }
