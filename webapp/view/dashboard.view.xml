@@ -1,0 +1,139 @@
+<mvc:View controllerName="Z_Working_Capital_Shyam_Metalics.controller.dashboard" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"
+	xmlns:core="sap.ui.core" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:viz="sap.viz.ui5.controls" xmlns:viz.data="sap.viz.ui5.data"
+	xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds" xmlns:chart="sap.suite.ui.commons">
+	<App class="wcApp">
+		<pages>
+			<Page showHeader="false" class="wcPage">
+				<content>
+					<Bar class="topBar">
+						<contentLeft><Image src="https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg" width="3.8rem"/><Title text="Working Capital Position" level="H1" class="topTitle"/></contentLeft>
+						<contentRight><Button icon="sap-icon://search" type="Transparent"/><Button icon="sap-icon://bell" type="Transparent"/><Avatar initials="SM" displaySize="XS" backgroundColor="Accent6"/></contentRight>
+					</Bar>
+					<VBox class="dashboardBody">
+						<Panel class="filterPanel" backgroundDesign="Transparent">
+							<content>
+								<HBox class="filterRow" wrap="Wrap" alignItems="End">
+									<VBox class="filterField"><Label text="Company Code" required="true"/><Input id="companyCode" value="1000" placeholder="Select company code" showValueHelp="true" valueHelpRequest="onCompanyHelp"/></VBox>
+									<VBox class="filterField"><Label text="Posting Date From" required="true"/><DatePicker id="dateFrom" value="01.01.2024" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
+									<VBox class="filterField"><Label text="Posting Date To" required="true"/><DatePicker id="dateTo" value="31.03.2024" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
+									<Button text="Go" type="Emphasized" press="onGo" class="goButton"/><Button text="Reset" type="Transparent" press="onReset"/>
+								</HBox>
+							</content>
+						</Panel>
+						<HBox class="kpiRow" wrap="Wrap">
+							<VBox class="kpiCard green"><Text text="Current Assets (Net)"/>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://wallet"/><ObjectNumber number="{dashboard>/assets}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
+							<VBox class="kpiCard orange"><Text text="Current Liabilities (Net)"/>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://receipt"/><ObjectNumber number="{dashboard>/liabilities}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
+							<VBox class="kpiCard blue"><Text text="Net Working Capital"/>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://business-objects-experience"/><ObjectNumber number="{dashboard>/nwc}" unit="Cr."/></HBox><Text text="Assets less liabilities" class="kpiFoot"/></VBox>
+							<VBox class="kpiCard purple"><Text text="Working Capital Ratio"/>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://donut-chart"/><ObjectNumber number="{dashboard>/ratio}" unit="x"/></HBox><Text text="Current Assets ÷ Liabilities" class="kpiFoot"/></VBox>
+							<VBox class="kpiCard teal"><Text text="Debtors (Net of Advances)"/>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://group"/><ObjectNumber number="{dashboard>/debtors}" unit="Cr."/></HBox><Text text="{dashboard>/debtorShare}% of current assets" class="kpiFoot"/></VBox>
+						</HBox>
+						<HBox class="chartRow" wrap="Wrap">
+							<VBox class="chartCard compareCard"><Title text="Current Assets vs Current Liabilities (Net)" level="H3"/>
+								<chart:ChartContainer id="comparisonContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
+									showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
+									<chart:content>
+										<chart:ChartContainerContent title="Assets vs Liabilities" icon="sap-icon://horizontal-bar-chart">
+											<chart:content>
+												<viz:VizFrame id="comparisonChart" vizType="column" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
+													<viz:dataset>
+														<viz.data:FlattenedDataset data="{dashboard>/comparisonData}">
+															<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>category}"/></viz.data:dimensions>
+															<viz.data:measures><viz.data:MeasureDefinition name="Current Assets" value="{dashboard>currentAssets}"/><viz.data:MeasureDefinition name="Current Liabilities" value="{dashboard>currentLiabilities}"/></viz.data:measures>
+														</viz.data:FlattenedDataset>
+													</viz:dataset>
+													<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Current Assets,Current Liabilities"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Category"/></viz:feeds>
+												</viz:VizFrame>
+											</chart:content>
+										</chart:ChartContainerContent>
+									</chart:content>
+								</chart:ChartContainer>
+								<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/comparisonLegend}">
+									<items>
+										<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>label}"/></HBox>
+									</items>
+								</FlexBox>
+							</VBox>
+							<VBox class="chartCard"><Title text="Current Assets Composition" level="H3"/>
+								<chart:ChartContainer id="assetContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
+									showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
+									<chart:content>
+										<chart:ChartContainerContent title="Asset composition" icon="sap-icon://donut-chart">
+											<chart:content>
+												<viz:VizFrame id="assetChart" vizType="donut" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
+													<viz:dataset>
+														<viz.data:FlattenedDataset data="{dashboard>/assetComposition}">
+															<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>legend}"/></viz.data:dimensions>
+															<viz.data:measures><viz.data:MeasureDefinition name="Amount (In Crores)" value="{dashboard>amount}"/></viz.data:measures>
+														</viz.data:FlattenedDataset>
+													</viz:dataset>
+													<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Amount (In Crores)"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/></viz:feeds>
+												</viz:VizFrame>
+											</chart:content>
+										</chart:ChartContainerContent>
+									</chart:content>
+								</chart:ChartContainer>
+								<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/assetComposition}">
+									<items>
+										<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>legend}"/></HBox>
+									</items>
+								</FlexBox>
+							</VBox>
+							<VBox class="chartCard"><Title text="Current Liabilities Composition" level="H3"/>
+								<chart:ChartContainer id="liabilityContainer" showFullScreen="true" showPersonalization="true" showZoom="true" showLegend="false"
+									showLegendButton="false" autoAdjustHeight="true" class="chartContainer">
+									<chart:content>
+										<chart:ChartContainerContent title="Liability composition" icon="sap-icon://donut-chart">
+											<chart:content>
+												<viz:VizFrame id="liabilityChart" vizType="donut" width="100%" height="320px" legendVisible="false" uiConfig="{applicationSet:'fiori'}">
+													<viz:dataset>
+														<viz.data:FlattenedDataset data="{dashboard>/liabilityComposition}">
+															<viz.data:dimensions><viz.data:DimensionDefinition name="Category" value="{dashboard>legend}"/></viz.data:dimensions>
+															<viz.data:measures><viz.data:MeasureDefinition name="Amount (In Crores)" value="{dashboard>amount}"/></viz.data:measures>
+														</viz.data:FlattenedDataset>
+													</viz:dataset>
+													<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Amount (In Crores)"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/></viz:feeds>
+												</viz:VizFrame>
+											</chart:content>
+										</chart:ChartContainerContent>
+									</chart:content>
+								</chart:ChartContainer>
+								<FlexBox class="chartLegend" wrap="Wrap" items="{dashboard>/liabilityComposition}">
+									<items>
+										<HBox class="chartLegendItem" alignItems="Start"><core:Icon src="sap-icon://circle-task-2" color="{dashboard>color}"/><Text text="{dashboard>legend}"/></HBox>
+									</items>
+								</FlexBox>
+							</VBox>
+						</HBox>
+						<HBox class="detailRow" wrap="Wrap">
+							<VBox class="bridgeCard"><Title text="Working Capital Bridge (In Crores)" level="H3"/>
+								<VBox class="bridgePlot"><core:HTML id="bridgeChart" content="{dashboard>/bridgeSvg}" preferDOM="false"/></VBox>
+							</VBox>
+							<VBox class="tableCard"><Title text="Working Capital Position (In Crores)" level="H3"/>
+								<ScrollContainer height="24rem" vertical="true" horizontal="false" class="positionScroll">
+									<Table items="{dashboard>/rows}" class="positionTable">
+										<columns>
+											<Column width="3rem"><Text text="No."/></Column>
+											<Column><Text text="Particulars"/></Column>
+											<Column hAlign="End" width="6rem"><Text text="Amount"/></Column>
+										</columns>
+										<items>
+											<ColumnListItem highlight="{dashboard>highlight}">
+												<cells><Text text="{dashboard>sr}"/><Text text="{dashboard>label}"/><ObjectNumber number="{dashboard>amount}" state="{dashboard>state}"/></cells>
+											</ColumnListItem>
+										</items>
+									</Table>
+								</ScrollContainer>
+							</VBox>
+						</HBox>
+						<Text text="All amounts are in Crores | As on {dashboard>/asOf} | Demo data" class="footerNote"/>
+					</VBox>
+				</content>
+			</Page>
+		</pages>
+	</App>
+</mvc:View>

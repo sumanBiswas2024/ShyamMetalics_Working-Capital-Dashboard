@@ -1,0 +1,370 @@
+html,
+body,
+.wcApp,
+.wcPage,
+.wcPage .sapMPageEnableScrolling {
+    background: #f3f6fa !important;
+}
+
+.wcPage .sapMPageScroll {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.topBar {
+    height: 3.25rem;
+    background: linear-gradient(100deg, #12395f, #214d76) !important;
+    box-shadow: 0 2px 8px rgba(14, 39, 65, .22);
+    padding: 0 1.25rem;
+}
+
+.topBar .sapMBarLeft {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.topTitle {
+    color: #fff !important;
+    font-size: 1.16rem !important;
+    font-weight: 600 !important;
+}
+
+.topBar .sapMBtnIcon {
+    color: #fff !important;
+}
+
+.dashboardBody {
+    padding: .6rem 1.3rem 1.25rem;
+    gap: .55rem;
+}
+
+.filterPanel {
+    border: 0 !important;
+    border-bottom: 1px solid #d9e2ec !important;
+    box-shadow: none !important;
+    padding: .05rem 0 .75rem;
+}
+
+.filterPanel .sapMPanelContent {
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+.filterRow {
+    gap: .8rem;
+}
+
+.filterField {
+    width: 12.7rem;
+}
+
+.filterField.optional {
+    width: 12rem;
+}
+
+.filterField .sapMLabel {
+    color: #334155;
+    font-size: .77rem;
+    margin-bottom: .18rem;
+}
+
+.filterField .sapMInputBaseContentWrapper,
+.filterField .sapMSlt {
+    border-radius: 5px;
+    border-color: #cbd5e1;
+    background: #fff;
+}
+
+.goButton {
+    min-width: 4rem;
+}
+
+.kpiRow {
+    display: flex;
+    gap: .65rem;
+    justify-content: space-between;
+}
+
+.kpiCard {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 6.25rem;
+    box-sizing: border-box;
+    padding: .7rem .85rem .5rem;
+    background: #fff;
+    border: 1px solid #e1e8f0;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(18, 44, 74, .08);
+    color: #16263b;
+    font-weight: 600;
+    font-size: .88rem;
+}
+
+.kpiValueRow {
+    gap: .55rem;
+    margin-top: .3rem;
+}
+
+.kpiValueRow .sapUiIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: 50%;
+    background: #edf8ee;
+    color: #398c37;
+    font-size: 1.25rem;
+}
+
+.kpiCard.orange .sapUiIcon {
+    background: #fff0e7;
+    color: #ec6b18;
+}
+
+.kpiCard.blue .sapUiIcon {
+    background: #e8f2ff;
+    color: #1764b4;
+}
+
+.kpiCard.purple .sapUiIcon {
+    background: #f3eafa;
+    color: #8844a7;
+}
+
+.kpiCard.teal .sapUiIcon {
+    background: #e5f7f8;
+    color: #0795a6;
+}
+
+.kpiValueRow .sapMObjectNumberText {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #307c2c;
+}
+
+.kpiCard.orange .sapMObjectNumberText {
+    color: #e46519;
+}
+
+.kpiCard.blue .sapMObjectNumberText {
+    color: #175eab;
+}
+
+.kpiCard.purple .sapMObjectNumberText {
+    color: #8242a0;
+}
+
+.kpiCard.teal .sapMObjectNumberText {
+    color: #008d9b;
+}
+
+.kpiValueRow .sapMObjectNumberUnit {
+    font-weight: 600;
+}
+
+.kpiFoot {
+    text-align: center;
+    color: #56667b;
+    font-size: .68rem;
+    margin-top: .22rem;
+    white-space: nowrap;
+}
+
+.chartRow {
+    gap: .8rem;
+    margin-top: .05rem;
+}
+
+.chartCard,
+.bridgeCard,
+.tableCard {
+    background: #fff;
+    border: 1px solid #e1e8f0;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(18, 44, 74, .07);
+    padding: .8rem 1rem;
+    box-sizing: border-box;
+}
+
+.chartCard {
+    flex: 1 1 29%;
+    min-width: 19rem;
+    height: 34.5rem;
+    min-height: 34.5rem;
+    overflow: visible;
+}
+
+.chartCard .sapMTitle,
+.bridgeCard .sapMTitle,
+.tableCard .sapMTitle {
+    font-size: .9rem;
+    color: #16263b;
+    font-weight: 600;
+    margin-bottom: .65rem;
+}
+
+.chartContainer {
+    width: 100%;
+    height: 21rem;
+}
+
+.chartContainer .sapVizFrame {
+    width: 100% !important;
+}
+
+.chartContainer .sapSuiteUiCommonsChartContainerToolbar {
+    min-height: 2.1rem;
+}
+
+.chartLegend {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: .42rem .8rem;
+    width: 100%;
+    min-height: 5.2rem;
+    padding: .25rem .25rem .4rem;
+    box-sizing: border-box;
+}
+
+.chartLegendItem {
+    flex: 0 0 calc(50% - .4rem);
+    min-width: 0;
+    gap: .4rem;
+    box-sizing: border-box;
+}
+
+.chartLegendItem .sapUiIcon {
+    display: inline-flex;
+    flex: 0 0 .72rem;
+    width: .72rem;
+    height: .72rem;
+    margin-top: .18rem;
+    font-size: .68rem;
+    line-height: .72rem;
+}
+
+.chartLegendItem .sapMText {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #34475e;
+    font-size: .72rem;
+    line-height: 1.12rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.compareCard .chartLegend {
+    margin-top: auto;
+}
+
+.compareCard {
+    flex: 1 1 31%;
+}
+
+.bridgeCard {
+    flex: 1 1 67%;
+    min-width: 35rem;
+    height: 28rem;
+    min-height: 28rem;
+}
+
+.tableCard {
+    flex: 1 1 28%;
+    min-width: 20rem;
+    height: 28rem;
+    min-height: 28rem;
+}
+
+.detailRow {
+    display: flex;
+    align-items: stretch;
+    gap: .8rem;
+    margin-top: .05rem;
+}
+
+.bridgePlot {
+    width: 100%;
+    height: 24rem;
+    min-height: 0;
+}
+
+.bridgePlot .sapUiCoreHTML {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.bridgePlot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.positionScroll {
+    width: 100%;
+    border-radius: 6px;
+}
+
+.positionTable .sapMListTblHeaderCell {
+    background: #f2f5f9;
+    padding: .18rem .3rem;
+}
+
+.positionTable .sapMListTblCell {
+    padding: .12rem .3rem;
+}
+
+.positionTable .sapMText,
+.positionTable .sapMObjectNumberText {
+    font-size: .64rem;
+}
+
+.positionTable .sapMLIBHighlightSuccess {
+    background: #398f32;
+}
+
+.positionTable .sapMLIBHighlightWarning {
+    background: #ef7b20;
+}
+
+.positionTable .sapMLIBHighlightInformation {
+    background: #2565ad;
+}
+
+.footerNote {
+    color: #586a80;
+    font-size: .72rem;
+    padding: .35rem .2rem;
+}
+
+@media (max-width: 900px) {
+    .dashboardBody {
+        padding: .6rem;
+    }
+    .kpiCard {
+        flex: 1 1 30%;
+        min-width: 30%;
+    }
+    .chartCard,
+    .bridgeCard,
+    .tableCard {
+        min-width: 100%;
+    }
+    .chartCard {
+        height: 34.5rem;
+        min-height: 34.5rem;
+    }
+    .bridgeCard,
+    .tableCard {
+        height: 27rem;
+        min-height: 27rem;
+    }
+    .bridgePlot {
+        height: 23rem;
+    }
+    .positionScroll {
+        height: 23rem !important;
+    }
+}
