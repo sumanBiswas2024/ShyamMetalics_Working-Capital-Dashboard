@@ -16,7 +16,7 @@ sap.ui.define([
 			oInitialData.scenario = "company";
 			oInitialData.isCompanyScenario = true;
 			oInitialData.isProfitCenterScenario = false;
-			oInitialData.hasData = true;
+			oInitialData.hasData = false;
 			var oDashboardModel = new JSONModel(oInitialData);
 			oDashboardModel.setProperty("/bridgeSvg", this._buildBridgeSvg());
 			this.getView().setModel(oDashboardModel, "dashboard");
@@ -172,7 +172,7 @@ sap.ui.define([
 				this._sResizeId = ResizeHandler.register(oBody, this._fitBridge.bind(this));
 			}
 			setTimeout(this._fitBridge.bind(this), 300);
-			var aChartSettings = [{
+			this._aChartSettings = [{
 				id: "comparisonChart",
 				palette: ["#398e32", "#f97316"]
 			}, {
@@ -182,64 +182,90 @@ sap.ui.define([
 				id: "liabilityChart",
 				palette: ["#347fe0", "#f97316", "#378d32", "#eab308", "#8b5fc0", "#13a0aa", "#ec5a88"]
 			}];
-			aChartSettings.forEach(function(oSetting) {
+			this._mPopovers = {};
+			// the charts are only rendered once data is shown (after Go), so configure each one whenever it renders
+			this._aChartSettings.forEach(function(oSetting) {
 				var oChart = this.byId(oSetting.id);
 				if (oChart) {
-					var bDonut = oSetting.id === "assetChart" || oSetting.id === "liabilityChart";
-					var oPlotArea = {
-						dataLabel: bDonut ? {
-							visible: true,
-							type: "percentage",
-							hideWhenOverlap: false
-						} : {
-							visible: true,
-							type: "value",
-							hideWhenOverlap: false,
-							formatString: "#,##0.00"
-						},
-						colorPalette: oSetting.palette
-					};
-					oChart.setVizProperties({
-						title: {
-							visible: false
-						},
-						legend: {
-							visible: false
-						},
-						plotArea: oPlotArea,
-						valueAxis: {
-							title: {
-								visible: false
-							},
-							label: {
-								visible: true,
-								formatString: "#,##0"
-							}
-						},
-						categoryAxis: {
-							title: {
-								visible: false
-							},
-							label: {
-								visible: true,
-								hideWhenOverlap: false,
-								style: {
-									fontSize: "12px"
-								}
-							}
-						}
+					oChart.addEventDelegate({
+						onAfterRendering: function() {
+							setTimeout(this._configureChart.bind(this, oSetting), 0);
+						}.bind(this)
 					});
-					if (bDonut) {
-						oChart.setVizScales([{
-							feed: "color",
-							palette: oSetting.palette
-						}]);
-					}
-					var oPopover = new VizPopover();
-					oPopover.connect(oChart.getVizUid());
-					this.getView().addDependent(oPopover);
+					this._configureChart(oSetting);
 				}
 			}, this);
+		},
+
+		_configureChart: function(oSetting) {
+			var oChart = this.byId(oSetting.id);
+			if (!oChart || !oChart.getDomRef()) {
+				return;
+			}
+			var bDonut = oSetting.id === "assetChart" || oSetting.id === "liabilityChart";
+			var oPlotArea = {
+				dataLabel: bDonut ? {
+					visible: true,
+					type: "percentage",
+					hideWhenOverlap: false
+				} : {
+					visible: true,
+					type: "value",
+					hideWhenOverlap: false,
+					formatString: "#,##0.00"
+				},
+				colorPalette: oSetting.palette
+			};
+			oChart.setVizProperties({
+				title: {
+					visible: false
+				},
+				legend: {
+					visible: false
+				},
+				plotArea: oPlotArea,
+				valueAxis: {
+					title: {
+						visible: false
+					},
+					label: {
+						visible: true,
+						formatString: "#,##0"
+					}
+				},
+				categoryAxis: {
+					title: {
+						visible: false
+					},
+					label: {
+						visible: true,
+						hideWhenOverlap: false,
+						style: {
+							fontSize: "12px"
+						}
+					}
+				}
+			});
+			if (bDonut) {
+				oChart.setVizScales([{
+					feed: "color",
+					palette: oSetting.palette
+				}]);
+			}
+			var sUid = oChart.getVizUid();
+			var oEntry = this._mPopovers[oSetting.id];
+			if (sUid && (!oEntry || oEntry.uid !== sUid)) {
+				if (oEntry) {
+					oEntry.popover.destroy();
+				}
+				var oPopover = new VizPopover();
+				oPopover.connect(sUid);
+				this.getView().addDependent(oPopover);
+				this._mPopovers[oSetting.id] = {
+					uid: sUid,
+					popover: oPopover
+				};
+			}
 		},
 
 		_fitBridge: function() {

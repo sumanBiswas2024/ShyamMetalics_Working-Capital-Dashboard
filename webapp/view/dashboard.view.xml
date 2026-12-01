@@ -20,9 +20,9 @@
 								<Panel class="filterPanel" backgroundDesign="Transparent">
 									<content>
 										<HBox class="filterRow" wrap="Wrap" alignItems="End">
-											<VBox class="filterField"><Label text="Company Code" required="true"/><Input id="companyCode" value="1000" placeholder="Select company code" showValueHelp="true" valueHelpRequest="onCompanyHelp"/></VBox>
-											<VBox class="filterField"><Label text="Posting Date From" required="true"/><DatePicker id="dateFrom" value="01.01.2024" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
-											<VBox class="filterField"><Label text="Posting Date To" required="true"/><DatePicker id="dateTo" value="31.03.2024" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
+											<VBox class="filterField"><Label text="Company Code" required="true"/><Input id="companyCode" placeholder="Select company code" showValueHelp="true" valueHelpRequest="onCompanyHelp"/></VBox>
+											<VBox class="filterField"><Label text="Posting Date From" required="true"/><DatePicker id="dateFrom" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
+											<VBox class="filterField"><Label text="Posting Date To" required="true"/><DatePicker id="dateTo" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY"/></VBox>
 											<VBox class="filterField optional profitCenterFilterField" visible="{dashboard>/isProfitCenterScenario}"><Label text="Profit Centers"/>
 												<MultiComboBox id="profitCenterFilter" selectedKeys="{dashboard>/selectedProfitCenterKeys}" selectionChange="onProfitCenterChange"
 													items="{dashboard>/profitCenterOptions}" placeholder="Select one or more profit centers"><core:Item key="{dashboard>code}" text="{dashboard>label}"/></MultiComboBox>
