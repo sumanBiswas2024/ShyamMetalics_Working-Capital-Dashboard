@@ -3,20 +3,19 @@
 	xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds" xmlns:chart="sap.suite.ui.commons" xmlns:table="sap.ui.table">
 	<App class="wcApp">
 		<pages>
-			<Page showHeader="false" class="wcPage">
+			<Page showHeader="false" enableScrolling="false" class="wcPage">
 				<content>
-					<Bar class="topBar">
-						<contentLeft>
-							<Image src="https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg" width="3.5rem"/>
-							<VBox class="brandCopy"><Title text="Working Capital Position" level="H1" class="topTitle"/><Text text="Liquidity overview" class="topSubtitle"/></VBox>
-						</contentLeft>
-						<contentMiddle>
+					<VBox class="wcShell">
+						<HBox class="topBar" alignItems="Center" justifyContent="SpaceBetween">
+							<HBox class="brandBlock" alignItems="Center">
+								<Image src="https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg" width="3.5rem"/>
+								<VBox class="brandCopy"><Title text="Working Capital Position" level="H1" class="topTitle"/></VBox>
+							</HBox>
 							<SegmentedButton id="scenarioSelector" selectedKey="company" selectionChange="onScenarioChange" class="scenarioSwitch">
 								<items><SegmentedButtonItem key="company" text="Company-wide"/><SegmentedButtonItem key="profitCenter" text="Profit Center Wise"/></items>
 							</SegmentedButton>
-						</contentMiddle>
-						<contentRight><Button icon="sap-icon://search" type="Transparent" tooltip="Search"/><Button icon="sap-icon://bell" type="Transparent" tooltip="Notifications"/><Avatar initials="SM" displaySize="XS" backgroundColor="Accent6"/></contentRight>
-					</Bar>
+						</HBox>
+						<VBox class="wcScroll">
 					<VBox class="dashboardBody">
 						<Panel class="filterPanel" backgroundDesign="Transparent">
 							<content>
@@ -147,6 +146,8 @@
 						</VBox>
 						<mvc:XMLView id="profitCenterScenarioView" viewName="Z_Working_Capital_Shyam_Metalics.view.profitCenter" visible="{dashboard>/isProfitCenterScenario}"/>
 						<Text text="All amounts are in Crores | As on {dashboard>/asOf} | Demo data" class="footerNote"/>
+					</VBox>
+				</VBox>
 					</VBox>
 				</content>
 			</Page>
