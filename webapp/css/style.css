@@ -942,7 +942,7 @@ body,
 
 .comparisonLegend {
     align-items: center;
-    gap: .4rem .9rem;
+    gap: .45rem 1rem;
     padding-top: .7rem;
 }
 
@@ -952,30 +952,34 @@ body,
     gap: .3rem;
 }
 
-.comparisonLegend .sapUiIcon {
-    font-size: .5rem;
-}
-
 .comparisonLegend .sapMText {
     color: var(--wc-text-3);
     font-size: .64rem;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
 .legendGreen {
-    color: var(--wc-green) !important;
+    background-color: var(--wc-green) !important;
 }
 
 .legendOrange {
-    color: var(--wc-orange) !important;
+    background-color: var(--wc-orange) !important;
 }
 
 .legendBlue {
-    color: var(--wc-blue) !important;
+    background-color: var(--wc-blue) !important;
 }
 
-.comparisonLegend .comparisonHint {
-    color: var(--wc-text-4);
-    margin-left: auto;
+.comparisonLegend .legendSwatch {
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    min-width: .5rem;
+    padding: 0;
+    border-radius: 1px;
+    line-height: 0;
+    font-size: 0;
 }
 
 
@@ -1237,9 +1241,6 @@ body,
     .sortControls {
         width: 100%;
         justify-content: space-between;
-    }
-    .comparisonLegend .comparisonHint {
-        margin-left: 0;
     }
     .profitCenterCompareCard {
         overflow-x: auto;

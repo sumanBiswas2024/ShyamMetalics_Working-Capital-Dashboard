@@ -286,7 +286,10 @@ sap.ui.define([
 				this._oDashboardController.byId("profitCenterFilter").setSelectedKeys([sCode]);
 				this.getView().getModel("dashboard").setProperty("/selectedProfitCenterKeys", [sCode]);
 				this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", [sCode]);
-				this._oDashboardController.markFiltersDirty();
+				this._oDashboardController._clearFiltersDirty();
+				this.getView().getModel("dashboard").setProperty("/hasData", true);
+				this.getView().getModel("dashboard").setProperty("/noData", false);
+				this.applySelection();
 			}
 		},
 

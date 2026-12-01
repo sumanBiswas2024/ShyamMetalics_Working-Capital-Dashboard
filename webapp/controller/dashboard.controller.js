@@ -124,9 +124,6 @@ sap.ui.define([
 				}
 			}
 			if (sScenario === "profitCenter") {
-				this.byId("profitCenterFilter").setSelectedKeys([]);
-				oModel.setProperty("/selectedProfitCenterKeys", []);
-				oModel.setProperty("/selectedProfitCenters", []);
 				var oProfitCenterController = this.byId("profitCenterScenarioView").getController();
 				if (oModel.getProperty("/hasData") && !oProfitCenterController.hasCompanyData()) {
 					this._setNoDataState("No profit-center data is available for the selected company and date range.");

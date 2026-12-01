@@ -36,9 +36,10 @@
 					</Table>
 				</ScrollContainer>
 				<HBox class="comparisonLegend" wrap="Wrap">
-					<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendGreen"/><Text text="Current Assets"/></HBox>
-					<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendOrange"/><Text text="Current Liabilities"/></HBox>
-					<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendBlue"/><Text text="Net Working Capital"/></HBox><Text text="Bars are scaled within each column · Select a profit center row to update the KPI cards" class="comparisonHint"/></HBox>
+					<HBox alignItems="Center" class="legendEntry"><Text text=" " class="legendSwatch legendGreen"/><Text text="Current Assets"/></HBox>
+					<HBox alignItems="Center" class="legendEntry"><Text text=" " class="legendSwatch legendOrange"/><Text text="Current Liabilities"/></HBox>
+					<HBox alignItems="Center" class="legendEntry"><Text text=" " class="legendSwatch legendBlue"/><Text text="Net Working Capital"/></HBox>
+				</HBox>
 			</VBox>
 			<VBox class="keyObservationsCard">
 				<Title text="Key Observations" level="H3"/>
