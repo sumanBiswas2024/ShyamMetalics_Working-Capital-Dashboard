@@ -34,9 +34,9 @@
 						</Panel>
 						<HBox class="kpiRow" wrap="Wrap">
 							<VBox class="kpiCard green"><Text text="Current Assets (Net)"/>
-								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://wallet"/><ObjectNumber number="{dashboard>/assets}" unit="Cr."/></HBox><Text text="{dashboard>/kpiScope}" class="kpiFoot"/></VBox>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://wallet"/><ObjectNumber number="{dashboard>/assets}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
 							<VBox class="kpiCard orange"><Text text="Current Liabilities (Net)"/>
-								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://receipt"/><ObjectNumber number="{dashboard>/liabilities}" unit="Cr."/></HBox><Text text="{dashboard>/kpiScope}" class="kpiFoot"/></VBox>
+								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://receipt"/><ObjectNumber number="{dashboard>/liabilities}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
 							<VBox class="kpiCard blue"><Text text="Net Working Capital"/>
 								<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://business-objects-experience"/><ObjectNumber number="{dashboard>/nwc}" unit="Cr."/></HBox><Text text="Assets less liabilities" class="kpiFoot"/></VBox>
 							<VBox class="kpiCard purple"><Text text="Working Capital Ratio"/>
@@ -156,28 +156,30 @@
 											</SegmentedButton>
 										</HBox>
 									</HBox>
-									<Table items="{dashboard>/profitCenterComparison}" class="profitCenterCompareTable" itemPress="onProfitCenterRowPress" fixedLayout="true">
-										<columns>
-											<Column width="8rem"><Text text="Profit Center"/></Column>
-											<Column width="8rem"><Text text="Current Assets"/></Column>
-											<Column width="8rem"><Text text="Current Liabilities"/></Column>
-											<Column width="9rem"><Text text="Net Working Capital"/></Column>
-											<Column width="5.5rem" hAlign="End"><Text text="Share of NWC"/></Column>
-											<Column width="4.5rem" hAlign="End"><Text text="WC Ratio"/></Column>
-										</columns>
-										<items>
-											<ColumnListItem type="{dashboard>rowType}" highlight="{dashboard>highlight}">
-												<cells>
-													<VBox class="profitCenterNameCell"><Text text="{dashboard>code}"/><Text text="{dashboard>name}" class="profitCenterSubLabel"/></VBox>
-													<HBox class="barMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>assetsBar}" showValue="false" displayValue="" width="3.2rem" state="Success"/><Text text="{dashboard>assetsDisplay}"/></HBox>
-													<HBox class="barMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>liabilitiesBar}" showValue="false" displayValue="" width="3.2rem" state="Warning"/><Text text="{dashboard>liabilitiesDisplay}"/></HBox>
-													<HBox class="barMetric nwcMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>nwcBar}" showValue="false" displayValue="" width="3.2rem" state="Information"/><Text text="{dashboard>nwcDisplay}"/></HBox>
-													<Text text="{dashboard>shareDisplay}" class="numericCell"/>
-													<ObjectNumber number="{dashboard>ratioDisplay}" unit="x" state="{dashboard>ratioState}"/>
-												</cells>
-											</ColumnListItem>
-										</items>
-									</Table>
+									<ScrollContainer class="profitCenterCompareScroll" width="100%" height="19.5rem" horizontal="true" vertical="true" focusable="true">
+										<Table items="{dashboard>/profitCenterComparison}" class="profitCenterCompareTable" itemPress="onProfitCenterRowPress" fixedLayout="true">
+											<columns>
+												<Column width="8rem"><Text text="Profit Center"/></Column>
+												<Column width="8rem"><Text text="Current Assets"/></Column>
+												<Column width="8rem"><Text text="Current Liabilities"/></Column>
+												<Column width="9rem"><Text text="Net Working Capital"/></Column>
+												<Column width="5.5rem" hAlign="End"><Text text="Share of NWC"/></Column>
+												<Column width="4.5rem" hAlign="End"><Text text="WC Ratio"/></Column>
+											</columns>
+											<items>
+												<ColumnListItem type="{dashboard>rowType}" highlight="{dashboard>highlight}">
+													<cells>
+														<VBox class="profitCenterNameCell"><Text text="{dashboard>code}"/><Text text="{dashboard>name}" class="profitCenterSubLabel"/></VBox>
+														<HBox class="barMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>assetsBar}" showValue="false" displayValue="" width="3.2rem" state="Success"/><Text text="{dashboard>assetsDisplay}"/></HBox>
+														<HBox class="barMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>liabilitiesBar}" showValue="false" displayValue="" width="3.2rem" state="Warning"/><Text text="{dashboard>liabilitiesDisplay}"/></HBox>
+														<HBox class="barMetric nwcMetric" alignItems="Center"><ProgressIndicator percentValue="{dashboard>nwcBar}" showValue="false" displayValue="" width="3.2rem" state="Information"/><Text text="{dashboard>nwcDisplay}"/></HBox>
+														<Text text="{dashboard>shareDisplay}" class="numericCell"/>
+														<ObjectNumber number="{dashboard>ratioDisplay}" unit="x" state="{dashboard>ratioState}"/>
+													</cells>
+												</ColumnListItem>
+											</items>
+										</Table>
+									</ScrollContainer>
 									<HBox class="comparisonLegend" wrap="Wrap">
 										<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendGreen"/><Text text="Current Assets"/></HBox>
 										<HBox alignItems="Center"><core:Icon src="sap-icon://circle" class="legendOrange"/><Text text="Current Liabilities"/></HBox>

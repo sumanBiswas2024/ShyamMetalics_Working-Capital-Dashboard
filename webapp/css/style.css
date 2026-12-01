@@ -11,10 +11,11 @@ body,
 }
 
 .topBar {
-    height: 3.25rem;
-    background: linear-gradient(100deg, #12395f, #214d76) !important;
-    box-shadow: 0 2px 8px rgba(14, 39, 65, .22);
-    padding: 0 1.25rem;
+    height: 3.65rem;
+    background: linear-gradient(105deg, #102f50 0%, #174a76 58%, #1d5b8e 100%) !important;
+    box-shadow: 0 3px 12px rgba(14, 39, 65, .2);
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    padding: 0 1.35rem;
 }
 
 .topBar .sapMBarLeft {
@@ -66,11 +67,11 @@ body,
 }
 
 .filterPanel {
-    border: 1px solid #e1e8f0 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 2px 9px rgba(18,44,74,.06) !important;
-    background: #fff !important;
-    padding: .7rem .85rem;
+    border: 1px solid #dce6f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 14px rgba(18,44,74,.07) !important;
+    background: linear-gradient(135deg, #fff 0%, #f8fbff 100%) !important;
+    padding: .8rem 1rem;
 }
 
 .filterPanel .sapMPanelContent {
@@ -91,6 +92,8 @@ body,
     width: 12rem;
 }
 
+.profitCenterFilterField { width: 19rem !important; }
+
 .filterField .sapMLabel {
     color: #334155;
     font-size: .72rem;
@@ -98,10 +101,12 @@ body,
 }
 
 .filterField .sapMSlt,
-.filterField .sapMInputBaseContentWrapper {
-    border-radius: 7px;
-    border-color: #cbd5e1;
+.filterField .sapMInputBaseContentWrapper,
+.filterField .sapMMultiComboBoxBorder {
+    border-radius: 8px;
+    border-color: #c4d3e2;
     background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 42, 70, .04);
 }
 
 .goButton {
@@ -406,20 +411,28 @@ body,
 .sortControls > .sapMText { color: #68798c; font-size: .7rem; }
 .profitCenterSort .sapMSegBBtn .sapMSegBBtnInner { font-size: .67rem; padding: 0 .5rem; }
 
+.profitCenterCompareScroll {
+    height: 19.5rem !important;
+    border: 1px solid #e2e9f1;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.profitCenterCompareScroll .sapMScrollContScroll { overflow: auto !important; }
+.profitCenterCompareTable { min-width: 43rem; }
 .profitCenterCompareTable .sapMListTblHeaderCell {
-    background: #f0f4f8;
-    padding: .35rem .4rem;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #f0f5fa;
+    padding: .4rem .45rem;
     border-bottom: 1px solid #dce4ed;
 }
-
-.profitCenterCompareTable .sapMListTblHeaderCell .sapMText {
-    color: #52657b;
-    font-size: .65rem;
-    font-weight: 600;
-}
-
-.profitCenterCompareTable .sapMListTblCell { padding: .27rem .4rem; }
+.profitCenterCompareTable .sapMListTblHeaderCell .sapMText { color: #52657b; font-size: .65rem; font-weight: 650; }
+.profitCenterCompareTable .sapMListTblCell { padding: .34rem .45rem; vertical-align: middle; }
 .profitCenterCompareTable .sapMListTblRow { cursor: pointer; }
+.profitCenterCompareTable .sapMListTblRow:last-child { position: sticky; bottom: 0; z-index: 2; background: #edf4fb; font-weight: 700; box-shadow: 0 -1px 0 #c9d8e7; }
+.profitCenterCompareTable .sapMListTblRow:last-child .sapMText,
+.profitCenterCompareTable .sapMListTblRow:last-child .sapMObjectNumberText { font-weight: 700; }
 .profitCenterNameCell { gap: .08rem; }
 .profitCenterNameCell .sapMText:first-child { color: #20364d; font-size: .7rem; font-weight: 700; }
 .profitCenterSubLabel { color: #8291a2 !important; font-size: .61rem !important; line-height: .78rem; }
@@ -430,10 +443,6 @@ body,
 .profitCenterCompareTable .sapMObjectNumberText,
 .profitCenterCompareTable .sapMObjectNumberUnit,
 .numericCell { color: #34495f; font-size: .68rem; font-weight: 600; }
-.profitCenterCompareTable .sapMListTblRow:last-child { background: #f5f8fb; font-weight: 700; }
-.profitCenterCompareTable .sapMListTblRow:last-child .sapMText,
-.profitCenterCompareTable .sapMListTblRow:last-child .sapMObjectNumberText { font-weight: 700; }
-
 .comparisonLegend { align-items: center; gap: .4rem .8rem; padding-top: .55rem; }
 .comparisonLegend .sapMFlexItem { display: flex; align-items: center; gap: .25rem; }
 .comparisonLegend .sapUiIcon { font-size: .48rem; }
@@ -527,5 +536,5 @@ body,
     .sectionHeading { align-items: flex-start; }
     .sortControls { width: 100%; justify-content: space-between; }
     .profitCenterCompareCard { overflow-x: auto; }
-    .profitCenterCompareTable { min-width: 43rem; }
+    .profitCenterCompareScroll { width: 100%; }
 }

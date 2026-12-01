@@ -18,7 +18,6 @@ sap.ui.define([
 			this._oData = MockData;
 			var oInitialData = Object.assign({}, this._oData);
 			oInitialData.scenario = "company";
-			oInitialData.kpiScope = "As on " + this._oData.asOf;
 			oInitialData.isCompanyScenario = true;
 			oInitialData.isProfitCenterScenario = false;
 			oInitialData.selectedProfitCenters = [];
@@ -196,7 +195,8 @@ sap.ui.define([
 		_applyScenarioKpis: function() {
 			var oModel = this.getView().getModel("dashboard");
 			var aSelected = oModel.getProperty("/selectedProfitCenters") || [];
-			var oTotals = aSelected.length ? this._summarizeProfitCenters(this._getProfitCenterData().filter(function(oPC) {
+			var bUseProfitCenterSelection = oModel.getProperty("/scenario") === "profitCenter" && aSelected.length > 0;
+			var oTotals = bUseProfitCenterSelection ? this._summarizeProfitCenters(this._getProfitCenterData().filter(function(oPC) {
 				return aSelected.indexOf(oPC.code) !== -1;
 			})) : this._getTotalRecord();
 			var nAssets = oTotals.assets;
@@ -207,8 +207,6 @@ sap.ui.define([
 			oModel.setProperty("/ratio", nLiabilities ? (nAssets / nLiabilities).toFixed(2) : "0.00");
 			oModel.setProperty("/debtors", oTotals.debtors.toFixed(2));
 			oModel.setProperty("/debtorShare", nAssets ? (oTotals.debtors / nAssets * 100).toFixed(1) : "0.0");
-			var sScope = !aSelected.length ? "Company total · all profit centers" : aSelected.length === this._getProfitCenterData().length ? "Selected · all profit centers" : "Selected · " + aSelected.length + " profit center(s)";
-			oModel.setProperty("/kpiScope", sScope + " · As on " + oModel.getProperty("/asOf"));
 			if (oModel.getProperty("/scenario") === "profitCenter") {
 				oModel.setProperty("/profitCenterComparison", this._buildProfitCenterComparison(oModel.getProperty("/profitCenterSort")));
 				oModel.setProperty("/profitCenterPositionRows", this._buildProfitCenterPositionRows());
@@ -252,8 +250,8 @@ sap.ui.define([
 		},
 
 		onProfitCenterRowPress: function(oEvent) {
-			var oPressedItem = oEvent.getParameter("listItem") || oEvent.getSource();
-			var oContext = oPressedItem.getBindingContext("dashboard");
+			var oPressedItem = oEvent.getParameter("listItem");
+			var oContext = oPressedItem && oPressedItem.getBindingContext("dashboard");
 			var sCode = oContext && oContext.getProperty("code");
 			if (sCode && sCode.indexOf("Total (") !== 0) {
 				this.byId("profitCenterFilter").setSelectedKeys([sCode]);
