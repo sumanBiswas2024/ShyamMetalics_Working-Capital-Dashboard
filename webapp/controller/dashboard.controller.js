@@ -16,6 +16,7 @@ sap.ui.define([
 			oInitialData.scenario = "company";
 			oInitialData.isCompanyScenario = true;
 			oInitialData.isProfitCenterScenario = false;
+			oInitialData.hasData = true;
 			var oDashboardModel = new JSONModel(oInitialData);
 			oDashboardModel.setProperty("/bridgeSvg", this._buildBridgeSvg());
 			this.getView().setModel(oDashboardModel, "dashboard");
@@ -299,6 +300,7 @@ sap.ui.define([
 			var sAsOf = this._formatDate(oTo);
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/asOf", sAsOf);
+			oModel.setProperty("/hasData", true);
 			this._applyScenarioKpis();
 			MessageToast.show(oModel.getProperty("/scenario") === "profitCenter" ? "Profit center view updated for " + sCompany + "." :
 				"Working capital data loaded for company " + sCompany + ".");
@@ -312,6 +314,7 @@ sap.ui.define([
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenterKeys", []);
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", []);
 			this._applyScenarioKpis();
+			this.getView().getModel("dashboard").setProperty("/hasData", false);
 			MessageToast.show("Filters cleared. Enter company code and posting date range to continue.");
 		},
 

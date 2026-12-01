@@ -1105,6 +1105,57 @@ body,
 }
 
 
+/* ---------- Empty state (shown until the input parameters are applied) -- */
+
+.emptyState {
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 22rem;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: var(--wc-surface);
+    border: 1px dashed var(--wc-border-2);
+    border-radius: var(--wc-radius-lg);
+    box-shadow: var(--wc-shadow-sm);
+}
+
+.emptyState .emptyIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    margin-bottom: .6rem;
+    border-radius: 50%;
+    background: var(--wc-accent-soft) !important;
+    color: var(--wc-accent) !important;
+    font-size: 1.8rem;
+    box-shadow: 0 0 0 8px rgba(239, 125, 0, .08);
+}
+
+.emptyState .emptyTitle {
+    margin: 0;
+    color: var(--wc-navy-800);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.emptyState .emptyText {
+    max-width: 30rem;
+    color: var(--wc-text-3);
+    font-size: .85rem;
+    line-height: 1.3rem;
+    text-align: center;
+}
+
+.emptyState .emptyHint {
+    color: var(--wc-text-4);
+    font-size: .75rem;
+    text-align: center;
+}
+
+
 /* ---------- 9. Responsive -------------------------------------------- */
 
 @media (max-width: 1280px) {
