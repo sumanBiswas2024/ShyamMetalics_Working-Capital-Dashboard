@@ -43,7 +43,7 @@
 									<VBox class="kpiCard teal"><Text text="Debtors (Net of Advances)"/>
 										<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://group"/><ObjectNumber number="{dashboard>/debtors}" unit="Cr."/></HBox><Text text="{dashboard>/debtorShare}% of current assets" class="kpiFoot"/></VBox>
 								</HBox>
-								<VBox class="emptyState" visible="{= ${dashboard>/filtersDirty} || !${dashboard>/hasData} || (${dashboard>/isProfitCenterScenario} &amp;&amp; ${dashboard>/selectedProfitCenters}.length === 0) }">
+								<VBox id="reportEmptyState" class="emptyState" visible="{= ${dashboard>/filtersDirty} || !${dashboard>/hasData} || (${dashboard>/isProfitCenterScenario} &amp;&amp; ${dashboard>/selectedProfitCenters}.length === 0) }">
 									<core:Icon src="sap-icon://filter" class="emptyIcon"/>
 									<Title text="{= ${dashboard>/filtersDirty} ? 'Update Required' : (${dashboard>/noData} ? 'No Data Available' : (${dashboard>/hasData} ? 'Select Profit Centers' : 'Choose the necessary input parameters')) }" level="H2" class="emptyTitle"/>
 									<Text text="{= ${dashboard>/filtersDirty} ? 'Filter values changed. Press Go to fetch and display the report.' : (${dashboard>/noData} ? ${dashboard>/emptyStateText} : (${dashboard>/hasData} ? 'Select one or more profit centers above to view the report.' : 'Enter Company Code and the Posting Date range above, then press Go to view the report.')) }" class="emptyText"/>

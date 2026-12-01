@@ -19,6 +19,7 @@ sap.ui.define([
 			oInitialData.isProfitCenterScenario = false;
 			oInitialData.hasData = false;
 			oInitialData.noData = false;
+			oInitialData.noDataScenarioOnly = false;
 			oInitialData.filtersDirty = false;
 			oInitialData.companyCodeValue = "";
 			oInitialData.emptyStateText = "Enter Company Code and the Posting Date range above, then press Go to view the report.";
@@ -50,10 +51,11 @@ sap.ui.define([
 			});
 		},
 
-		_setNoDataState: function(sMessage) {
+		_setNoDataState: function(sMessage, bProfitCenterOnly) {
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/hasData", false);
 			oModel.setProperty("/noData", true);
+			oModel.setProperty("/noDataScenarioOnly", !!bProfitCenterOnly);
 			oModel.setProperty("/filtersDirty", false);
 			this._setReportBlur(false);
 			oModel.setProperty("/emptyStateText", sMessage);
@@ -66,12 +68,18 @@ sap.ui.define([
 				if (bBlurred) { oControl.addStyleClass("staleReport"); }
 				else { oControl.removeStyleClass("staleReport"); }
 			}, this);
+			var oEmptyState = this.byId("reportEmptyState");
+			if (oEmptyState) {
+				if (bBlurred) { oEmptyState.addStyleClass("refreshRequired"); }
+				else { oEmptyState.removeStyleClass("refreshRequired"); }
+			}
 		},
 
 		markFiltersDirty: function() {
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/filtersDirty", true);
 			oModel.setProperty("/noData", false);
+			oModel.setProperty("/noDataScenarioOnly", false);
 			oModel.setProperty("/emptyStateText", "Filter values changed. Press Go to fetch and display the report.");
 			this._setReportBlur(true);
 		},
@@ -116,17 +124,18 @@ sap.ui.define([
 			oModel.setProperty("/scenario", sScenario);
 			oModel.setProperty("/isCompanyScenario", sScenario === "company");
 			oModel.setProperty("/isProfitCenterScenario", sScenario === "profitCenter");
-			if (sScenario === "company" && oModel.getProperty("/companyCodeValue")) {
+			if (sScenario === "company" && oModel.getProperty("/noDataScenarioOnly") && !oModel.getProperty("/filtersDirty") && oModel.getProperty("/companyCodeValue")) {
 				var oCompanyTotal = this._getTotalRecord(oModel.getProperty("/companyCodeValue"));
 				if (this._isValidAmountRecord(oCompanyTotal, ["assets", "liabilities", "nwc", "ratio", "debtors", "debtorShare"])) {
 					oModel.setProperty("/noData", false);
+					oModel.setProperty("/noDataScenarioOnly", false);
 					oModel.setProperty("/hasData", true);
 				}
 			}
 			if (sScenario === "profitCenter") {
 				var oProfitCenterController = this.byId("profitCenterScenarioView").getController();
 				if (oModel.getProperty("/hasData") && !oProfitCenterController.hasCompanyData()) {
-					this._setNoDataState("No profit-center data is available for the selected company and date range.");
+					this._setNoDataState("No profit-center data is available for the selected company and date range.", true);
 				}
 			}
 			this._applyScenarioKpis();
@@ -449,13 +458,14 @@ sap.ui.define([
 						}
 					}
 					if (oModel.getProperty("/scenario") === "profitCenter" && !oProfitCenterController.hasCompanyData()) {
-						this._setNoDataState("No profit-center data was found for company " + sCompany + " in the selected date range.");
+						this._setNoDataState("No profit-center data was found for company " + sCompany + " in the selected date range.", true);
 						Log.info("Working capital report returned no profit-center records for company " + sCompany);
 						return;
 					}
 					oModel.setProperty("/companyCodeValue", sCompany);
 					oModel.setProperty("/asOf", this._formatDate(oTo));
 					oModel.setProperty("/noData", false);
+					oModel.setProperty("/noDataScenarioOnly", false);
 					oModel.setProperty("/hasData", true);
 					this._clearFiltersDirty();
 					this._applyScenarioKpis();
@@ -483,6 +493,7 @@ sap.ui.define([
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", []);
 			this.getView().getModel("dashboard").setProperty("/companyCodeValue", "");
 			this.getView().getModel("dashboard").setProperty("/noData", false);
+			this.getView().getModel("dashboard").setProperty("/noDataScenarioOnly", false);
 			this.getView().getModel("dashboard").setProperty("/emptyStateText", "Enter Company Code and the Posting Date range above, then press Go to view the report.");
 			this.getView().getModel("dashboard").setProperty("/asOf", "");
 			this._applyScenarioKpis();
