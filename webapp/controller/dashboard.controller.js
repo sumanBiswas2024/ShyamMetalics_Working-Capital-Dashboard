@@ -5,8 +5,9 @@ sap.ui.define([
 	"sap/m/MessageBox",
 	"sap/viz/ui5/controls/Popover",
 	"Z_Working_Capital_Shyam_Metalics/model/mockData",
-	"sap/ui/core/ResizeHandler"
-], function(Controller, JSONModel, MessageToast, MessageBox, VizPopover, MockData, ResizeHandler) {
+	"sap/ui/core/ResizeHandler",
+	"sap/base/Log"
+], function(Controller, JSONModel, MessageToast, MessageBox, VizPopover, MockData, ResizeHandler, Log) {
 	"use strict";
 
 	return Controller.extend("Z_Working_Capital_Shyam_Metalics.controller.dashboard", {
@@ -17,6 +18,10 @@ sap.ui.define([
 			oInitialData.isCompanyScenario = true;
 			oInitialData.isProfitCenterScenario = false;
 			oInitialData.hasData = false;
+			oInitialData.noData = false;
+			oInitialData.filtersDirty = false;
+			oInitialData.companyCodeValue = "";
+			oInitialData.emptyStateText = "Enter Company Code and the Posting Date range above, then press Go to view the report.";
 			var oDashboardModel = new JSONModel(oInitialData);
 			oDashboardModel.setProperty("/bridgeSvg", this._buildBridgeSvg());
 			this.getView().setModel(oDashboardModel, "dashboard");
@@ -24,8 +29,60 @@ sap.ui.define([
 			this._applyScenarioKpis();
 		},
 
-		_getTotalRecord: function() {
-			return this._oData.entitySets.TotalWorkingCapital[0];
+		_getTotalRecord: function(sCompanyCode) {
+			var aTotals = this._oData && this._oData.entitySets && this._oData.entitySets.TotalWorkingCapital;
+			if (!Array.isArray(aTotals)) { return null; }
+			var aMatches = aTotals.filter(function(oRecord) {
+				return oRecord && oRecord.companyCode === sCompanyCode;
+			});
+			if (aMatches.length > 1) {
+				Log.error("Multiple total working-capital records found for company " + sCompanyCode);
+				return null;
+			}
+			return aMatches[0] || null;
+		},
+
+		_isValidAmountRecord: function(oRecord, aFields) {
+			return !!oRecord && aFields.every(function(sField) {
+				var vValue = oRecord[sField];
+				return (typeof vValue === "number" && isFinite(vValue)) ||
+					(typeof vValue === "string" && vValue.trim() !== "" && isFinite(Number(vValue)));
+			});
+		},
+
+		_setNoDataState: function(sMessage) {
+			var oModel = this.getView().getModel("dashboard");
+			oModel.setProperty("/hasData", false);
+			oModel.setProperty("/noData", true);
+			oModel.setProperty("/filtersDirty", false);
+			this._setReportBlur(false);
+			oModel.setProperty("/emptyStateText", sMessage);
+		},
+
+		_setReportBlur: function(bBlurred) {
+			["kpiRow", "companyScenarioView", "profitCenterScenarioView"].forEach(function(sId) {
+				var oControl = this.byId(sId);
+				if (!oControl) { return; }
+				if (bBlurred) { oControl.addStyleClass("staleReport"); }
+				else { oControl.removeStyleClass("staleReport"); }
+			}, this);
+		},
+
+		markFiltersDirty: function() {
+			var oModel = this.getView().getModel("dashboard");
+			oModel.setProperty("/filtersDirty", true);
+			oModel.setProperty("/noData", false);
+			oModel.setProperty("/emptyStateText", "Filter values changed. Press Go to fetch and display the report.");
+			this._setReportBlur(true);
+		},
+
+		_clearFiltersDirty: function() {
+			this.getView().getModel("dashboard").setProperty("/filtersDirty", false);
+			this._setReportBlur(false);
+		},
+
+		onFilterInputChange: function() {
+			this.markFiltersDirty();
 		},
 
 		_applyScenarioKpis: function() {
@@ -34,13 +91,22 @@ sap.ui.define([
 				this.byId("profitCenterScenarioView").getController().applySelection();
 				return;
 			}
-			var oTotals = this._oData.entitySets.TotalWorkingCapital[0];
-			oModel.setProperty("/assets", oTotals.assets.toFixed(2));
-			oModel.setProperty("/liabilities", oTotals.liabilities.toFixed(2));
-			oModel.setProperty("/nwc", oTotals.nwc.toFixed(2));
-			oModel.setProperty("/ratio", oTotals.ratio.toFixed(2));
-			oModel.setProperty("/debtors", oTotals.debtors.toFixed(2));
-			oModel.setProperty("/debtorShare", oTotals.debtorShare.toFixed(1));
+			var oTotals = this._getTotalRecord(oModel.getProperty("/companyCodeValue"));
+			if (!this._isValidAmountRecord(oTotals, ["assets", "liabilities", "nwc", "ratio", "debtors", "debtorShare"])) {
+				oModel.setProperty("/assets", "0.00");
+				oModel.setProperty("/liabilities", "0.00");
+				oModel.setProperty("/nwc", "0.00");
+				oModel.setProperty("/ratio", "0.00");
+				oModel.setProperty("/debtors", "0.00");
+				oModel.setProperty("/debtorShare", "0.0");
+				return;
+			}
+			oModel.setProperty("/assets", Number(oTotals.assets).toFixed(2));
+			oModel.setProperty("/liabilities", Number(oTotals.liabilities).toFixed(2));
+			oModel.setProperty("/nwc", Number(oTotals.nwc).toFixed(2));
+			oModel.setProperty("/ratio", Number(oTotals.ratio).toFixed(2));
+			oModel.setProperty("/debtors", Number(oTotals.debtors).toFixed(2));
+			oModel.setProperty("/debtorShare", Number(oTotals.debtorShare).toFixed(1));
 		},
 
 		onScenarioChange: function(oEvent) {
@@ -50,6 +116,22 @@ sap.ui.define([
 			oModel.setProperty("/scenario", sScenario);
 			oModel.setProperty("/isCompanyScenario", sScenario === "company");
 			oModel.setProperty("/isProfitCenterScenario", sScenario === "profitCenter");
+			if (sScenario === "company" && oModel.getProperty("/companyCodeValue")) {
+				var oCompanyTotal = this._getTotalRecord(oModel.getProperty("/companyCodeValue"));
+				if (this._isValidAmountRecord(oCompanyTotal, ["assets", "liabilities", "nwc", "ratio", "debtors", "debtorShare"])) {
+					oModel.setProperty("/noData", false);
+					oModel.setProperty("/hasData", true);
+				}
+			}
+			if (sScenario === "profitCenter") {
+				this.byId("profitCenterFilter").setSelectedKeys([]);
+				oModel.setProperty("/selectedProfitCenterKeys", []);
+				oModel.setProperty("/selectedProfitCenters", []);
+				var oProfitCenterController = this.byId("profitCenterScenarioView").getController();
+				if (oModel.getProperty("/hasData") && !oProfitCenterController.hasCompanyData()) {
+					this._setNoDataState("No profit-center data is available for the selected company and date range.");
+				}
+			}
 			this._applyScenarioKpis();
 		},
 
@@ -293,59 +375,131 @@ sap.ui.define([
 
 		onGo: function() {
 			var sCompany = this.byId("companyCode").getValue().trim();
-			var oFrom = this.byId("dateFrom").getDateValue();
-			var oTo = this.byId("dateTo").getDateValue();
+			var oCompanyField = this.byId("companyCode");
+			var oFromField = this.byId("dateFrom");
+			var oToField = this.byId("dateTo");
+			var sFrom = oFromField.getValue().trim();
+			var sTo = oToField.getValue().trim();
+			var oFrom = oFromField.getDateValue();
+			var oTo = oToField.getDateValue();
 			var aMissing = [];
-			if (!sCompany) {
+			var bCompanyFormatValid = /^\d{4}$/.test(sCompany);
+			var aCompanies = this._oData && Array.isArray(this._oData.companies) ? this._oData.companies : [];
+			var bCompanyKnown = aCompanies.some(function(oCompany) { return oCompany && oCompany.code === sCompany; });
+			if (!bCompanyFormatValid || !bCompanyKnown) {
 				aMissing.push("Company Code");
-				this.byId("companyCode").setValueState("Error").setValueStateText("Company code is required");
+				var sCompanyError = !sCompany ? "Company code is required" : (!bCompanyFormatValid ? "Enter a 4-digit company code" : "Choose a company code from the available list");
+				oCompanyField.setValueState("Error").setValueStateText(sCompanyError);
 			} else {
-				this.byId("companyCode").setValueState("None");
+				oCompanyField.setValueState("None").setValueStateText("");
 			}
-			if (!oFrom) {
+			var bFromValid = /^\d{2}\.\d{2}\.\d{4}$/.test(sFrom) && oFrom instanceof Date && isFinite(oFrom.getTime()) && this._formatDate(oFrom) === sFrom;
+			var bToValid = /^\d{2}\.\d{2}\.\d{4}$/.test(sTo) && oTo instanceof Date && isFinite(oTo.getTime()) && this._formatDate(oTo) === sTo;
+			if (!bFromValid) {
 				aMissing.push("Posting Date From");
-				this.byId("dateFrom").setValueState("Error");
+				oFromField.setValueState("Error").setValueStateText(!sFrom ? "Posting Date From is required" : "Enter a valid date in DD.MM.YYYY format");
 			} else {
-				this.byId("dateFrom").setValueState("None");
+				oFromField.setValueState("None").setValueStateText("");
 			}
-			if (!oTo) {
+			if (!bToValid) {
 				aMissing.push("Posting Date To");
-				this.byId("dateTo").setValueState("Error");
+				oToField.setValueState("Error").setValueStateText(!sTo ? "Posting Date To is required" : "Enter a valid date in DD.MM.YYYY format");
 			} else {
-				this.byId("dateTo").setValueState("None");
+				oToField.setValueState("None").setValueStateText("");
 			}
 			if (aMissing.length) {
+				Log.warning("Working capital report filters failed validation: " + aMissing.join(", "));
 				MessageBox.error("Enter the required filters: " + aMissing.join(", ") + ".");
 				return;
 			}
 			if (oFrom > oTo) {
-				this.byId("dateTo").setValueState("Error");
+				oToField.setValueState("Error").setValueStateText("Posting Date To must be on or after Posting Date From");
+				Log.warning("Working capital report filters failed validation: invalid posting-date range");
 				MessageBox.error("Posting Date To must be on or after Posting Date From.");
 				return;
 			}
-			var sAsOf = this._formatDate(oTo);
-			var oModel = this.getView().getModel("dashboard");
-			oModel.setProperty("/asOf", sAsOf);
-			oModel.setProperty("/hasData", true);
-			this._applyScenarioKpis();
-			MessageToast.show(oModel.getProperty("/scenario") === "profitCenter" ? "Profit center view updated for " + sCompany + "." :
-				"Working capital data loaded for company " + sCompany + ".");
+			var oView = this.getView();
+			var oModel = oView.getModel("dashboard");
+			if (oView.getBusy()) { return; }
+			oView.setBusyIndicatorDelay(0);
+			oView.setBusy(true);
+			setTimeout(function() {
+				try {
+					oModel.setProperty("/companyCodeValue", sCompany);
+					oModel.setProperty("/hasData", false);
+					oModel.setProperty("/noData", false);
+					var oProfitCenterController = this.byId("profitCenterScenarioView").getController();
+					oProfitCenterController.setCompanyCode(sCompany);
+					var oTotal = this._getTotalRecord(sCompany);
+					if (!oTotal) {
+						this._setNoDataState("No working-capital data was found for company " + sCompany + " in the selected date range.");
+						Log.info("Working capital report returned no total records for company " + sCompany);
+						return;
+					}
+					if (!this._isValidAmountRecord(oTotal, ["assets", "liabilities", "nwc", "ratio", "debtors", "debtorShare"])) {
+						throw new Error("The total working-capital entity contains missing or non-numeric required fields.");
+					}
+					if (oTotal.asOf) {
+						var aAsOfParts = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(oTotal.asOf);
+						var oAsOf = aAsOfParts ? new Date(Number(aAsOfParts[3]), Number(aAsOfParts[2]) - 1, Number(aAsOfParts[1])) : null;
+						if (!oAsOf || !isFinite(oAsOf.getTime()) || this._formatDate(oAsOf) !== oTotal.asOf) {
+							throw new Error("The total working-capital entity contains an invalid as-of date.");
+						}
+						if (oAsOf < oFrom || oAsOf > oTo) {
+							this._setNoDataState("No working-capital snapshot falls within the selected posting-date range. The available snapshot is as of " + oTotal.asOf + ".");
+							Log.info("Working capital report date range did not include snapshot " + oTotal.asOf + " for company " + sCompany);
+							return;
+						}
+					}
+					if (oModel.getProperty("/scenario") === "profitCenter" && !oProfitCenterController.hasCompanyData()) {
+						this._setNoDataState("No profit-center data was found for company " + sCompany + " in the selected date range.");
+						Log.info("Working capital report returned no profit-center records for company " + sCompany);
+						return;
+					}
+					oModel.setProperty("/companyCodeValue", sCompany);
+					oModel.setProperty("/asOf", this._formatDate(oTo));
+					oModel.setProperty("/noData", false);
+					oModel.setProperty("/hasData", true);
+					this._clearFiltersDirty();
+					this._applyScenarioKpis();
+					Log.info("Working capital report loaded for company " + sCompany + " from " + sFrom + " to " + sTo);
+					MessageToast.show(oModel.getProperty("/scenario") === "profitCenter" ? "Profit center view updated for " + sCompany + "." :
+						"Working capital data loaded for company " + sCompany + ".");
+				} catch (oError) {
+					this._setNoDataState("The report data could not be loaded. Check the service response and try again.");
+					Log.error("Failed to load working-capital report", oError && oError.stack ? oError.stack : String(oError));
+					MessageBox.error("The working-capital report could not be loaded. Please try again.");
+				} finally {
+					oView.setBusy(false);
+				}
+			}.bind(this), 0);
 		},
 
 		onReset: function() {
+			this._clearFiltersDirty();
+			this.byId("profitCenterScenarioView").getController().setCompanyCode("");
 			this.byId("companyCode").setValue("").setValueState("None");
 			this.byId("dateFrom").setDateValue(null).setValueState("None");
 			this.byId("dateTo").setDateValue(null).setValueState("None");
 			this.byId("profitCenterFilter").setSelectedKeys([]);
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenterKeys", []);
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", []);
+			this.getView().getModel("dashboard").setProperty("/companyCodeValue", "");
+			this.getView().getModel("dashboard").setProperty("/noData", false);
+			this.getView().getModel("dashboard").setProperty("/emptyStateText", "Enter Company Code and the Posting Date range above, then press Go to view the report.");
+			this.getView().getModel("dashboard").setProperty("/asOf", "");
 			this._applyScenarioKpis();
 			this.getView().getModel("dashboard").setProperty("/hasData", false);
 			MessageToast.show("Filters cleared. Enter company code and posting date range to continue.");
 		},
 
 		onCompanyHelp: function() {
-			var sCompanies = this._oData.companies.map(function(oCompany) {
+			var aCompanies = this._oData && Array.isArray(this._oData.companies) ? this._oData.companies : [];
+			if (!aCompanies.length) {
+				MessageBox.information("No company codes are available.");
+				return;
+			}
+			var sCompanies = aCompanies.map(function(oCompany) {
 				return oCompany.code + " – " + oCompany.name;
 			}).join("\n");
 			MessageBox.information("Demo company codes:\n" + sCompanies);

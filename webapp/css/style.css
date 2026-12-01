@@ -374,6 +374,15 @@ body,
     max-width: 100%;
 }
 
+/* Keep the last report visible as context, but make changed filters obvious until Go is pressed. */
+.staleReport {
+    filter: blur(2.5px);
+    opacity: .48;
+    pointer-events: none;
+    user-select: none;
+    transition: filter .18s ease, opacity .18s ease;
+}
+
 
 /* ---------- 5. KPI cards (equal-width grid) -------------------------- */
 

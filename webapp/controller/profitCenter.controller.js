@@ -5,21 +5,21 @@ sap.ui.define([
 	"sap/ui/export/EdmType",
 	"sap/ui/table/Column",
 	"sap/m/VBox",
-	"sap/m/Text"
-], function(Controller, MessageBox, Spreadsheet, EdmType, TableColumn, VBox, Text) {
+	"sap/m/Text",
+	"sap/base/Log"
+], function(Controller, MessageBox, Spreadsheet, EdmType, TableColumn, VBox, Text, Log) {
 	"use strict";
 
 	return Controller.extend("Z_Working_Capital_Shyam_Metalics.controller.profitCenter", {
 		initialize: function(oData, oDashboardController) {
 			this._oData = oData;
 			this._oDashboardController = oDashboardController;
+			this._sCompanyCode = "";
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/selectedProfitCenters", []);
 			oModel.setProperty("/selectedProfitCenterKeys", []);
 			oModel.setProperty("/profitCenterSort", "nwc");
-			oModel.setProperty("/profitCenterOptions", [{ code: "ALL", label: "All profit centers" }].concat(this._getProfitCenterData().map(function(oPC) {
-				return { code: oPC.code, label: oPC.code + " · " + oPC.name };
-			})));
+			this._setProfitCenterOptions(oModel);
 			oModel.setProperty("/profitCenterComparison", []);
 			oModel.setProperty("/profitCenterPositionRows", []);
 			var oObservations = this._buildProfitCenterObservations();
@@ -27,37 +27,86 @@ sap.ui.define([
 			this._syncProfitCenterMatrixColumns([]);
 		},
 
+		_setProfitCenterOptions: function(oModel) {
+			oModel.setProperty("/profitCenterOptions", [{ code: "ALL", label: "All profit centers" }].concat(this._getProfitCenterData().map(function(oPC) {
+				return { code: oPC.code, label: oPC.code + " · " + oPC.name };
+			})));
+		},
+
+		setCompanyCode: function(sCompanyCode) {
+			if (this._sCompanyCode !== sCompanyCode) {
+				this._sCompanyCode = sCompanyCode;
+				var oModel = this.getView().getModel("dashboard");
+				oModel.setProperty("/selectedProfitCenters", []);
+				oModel.setProperty("/selectedProfitCenterKeys", []);
+				this._oDashboardController.byId("profitCenterFilter").setSelectedKeys([]);
+				this._setProfitCenterOptions(oModel);
+				var oObservations = this._buildProfitCenterObservations();
+				Object.keys(oObservations).forEach(function(sKey) { oModel.setProperty("/" + sKey, oObservations[sKey]); });
+				this._syncProfitCenterMatrixColumns([]);
+			}
+		},
+
+		hasCompanyData: function() {
+			var aRecords = this._getProfitCenterData();
+			if (!aRecords.length) { return false; }
+			var aRequiredFields = ["debtors", "inventory", "stores", "assets", "creditors", "advance", "bankFinanced", "lcImport", "lcDomestic", "treds", "wcdl", "ccAccount", "liabilities"];
+			var aSeenCodes = [];
+			var bValid = aRecords.every(function(oRecord) {
+				var bUniqueCode = typeof oRecord.code === "string" && oRecord.code.trim() !== "" && aSeenCodes.indexOf(oRecord.code) === -1;
+				if (bUniqueCode) { aSeenCodes.push(oRecord.code); }
+				return bUniqueCode && typeof oRecord.name === "string" && oRecord.name.trim() !== "" && aRequiredFields.every(function(sField) {
+					var vValue = oRecord[sField];
+					return (typeof vValue === "number" && isFinite(vValue)) ||
+						(typeof vValue === "string" && vValue.trim() !== "" && isFinite(Number(vValue)));
+				});
+			});
+			if (!bValid) { Log.error("Profit-center entity set contains missing or non-numeric fields for company " + this._sCompanyCode); }
+			return bValid;
+		},
+
 		applySelection: function() {
 			var oModel = this.getView().getModel("dashboard");
 			var aSelected = oModel.getProperty("/selectedProfitCenters") || [];
 			var oTotals = aSelected.length ? this._summarizeProfitCenters(this._getProfitCenterData().filter(function(oPC) {
 				return aSelected.indexOf(oPC.code) !== -1;
-			})) : this._oData.entitySets.TotalWorkingCapital[0];
+			})) : this._oDashboardController._getTotalRecord(this._sCompanyCode);
+			if (!oTotals || (aSelected.length && !this.hasCompanyData())) {
+				oModel.setProperty("/profitCenterComparison", []);
+				oModel.setProperty("/profitCenterPositionRows", []);
+				this._syncProfitCenterMatrixColumns([]);
+				return false;
+			}
 			var nAssets = oTotals.assets;
 			var nLiabilities = oTotals.liabilities;
+			nAssets = Number(nAssets);
+			nLiabilities = Number(nLiabilities);
+			var nDebtors = Number(oTotals.debtors);
 			oModel.setProperty("/assets", nAssets.toFixed(2));
 			oModel.setProperty("/liabilities", nLiabilities.toFixed(2));
 			oModel.setProperty("/nwc", (nAssets - nLiabilities).toFixed(2));
 			oModel.setProperty("/ratio", nLiabilities ? (nAssets / nLiabilities).toFixed(2) : "0.00");
-			oModel.setProperty("/debtors", oTotals.debtors.toFixed(2));
-			oModel.setProperty("/debtorShare", nAssets ? (oTotals.debtors / nAssets * 100).toFixed(1) : "0.0");
+			oModel.setProperty("/debtors", nDebtors.toFixed(2));
+			oModel.setProperty("/debtorShare", nAssets ? (nDebtors / nAssets * 100).toFixed(1) : "0.0");
 			oModel.setProperty("/profitCenterComparison", this._buildProfitCenterComparison(oModel.getProperty("/profitCenterSort")));
 			oModel.setProperty("/profitCenterPositionRows", this._buildProfitCenterPositionRows());
 			this._syncProfitCenterMatrixColumns(aSelected);
 		},
 
 		_getProfitCenterData: function() {
-			return this._oData.entitySets.ProfitCenterWorkingCapital;
+			var aRecords = this._oData && this._oData.entitySets && this._oData.entitySets.ProfitCenterWorkingCapital;
+			if (!Array.isArray(aRecords)) { return []; }
+			return this._sCompanyCode ? aRecords.filter(function(oPC) { return oPC && oPC.companyCode === this._sCompanyCode; }, this) : [];
 		},
 
 		_summarizeProfitCenters: function(aProfitCenters) {
 			return aProfitCenters.reduce(function(oTotal, oPC) {
-				var nAssets = oPC.debtors + oPC.inventory + oPC.stores;
-				var nLiabilities = oPC.liabilities;
+				var nAssets = Number(oPC.debtors) + Number(oPC.inventory) + Number(oPC.stores);
+				var nLiabilities = Number(oPC.liabilities);
 				oTotal.assets += nAssets;
 				oTotal.liabilities += nLiabilities;
 				oTotal.nwc += nAssets - nLiabilities;
-				oTotal.debtors += oPC.debtors;
+				oTotal.debtors += Number(oPC.debtors);
 				return oTotal;
 			}, { assets: 0, liabilities: 0, nwc: 0, debtors: 0 });
 		},
@@ -68,13 +117,14 @@ sap.ui.define([
 			if (!aSelected.length) { return []; }
 			aPCs = aPCs.filter(function(oPC) { return aSelected.indexOf(oPC.code) !== -1; });
 			var oTotals = this._summarizeProfitCenters(aPCs);
-			var nMaxAssets = Math.max.apply(null, aPCs.map(function(oPC) { return oPC.debtors + oPC.inventory + oPC.stores; }));
-			var nMaxLiabilities = Math.max.apply(null, aPCs.map(function(oPC) { return oPC.liabilities; }));
-			var nMaxNwc = Math.max.apply(null, aPCs.map(function(oPC) { return Math.abs(oPC.debtors + oPC.inventory + oPC.stores - oPC.liabilities); }));
+			var nMaxAssets = Math.max.apply(null, aPCs.map(function(oPC) { return Number(oPC.debtors) + Number(oPC.inventory) + Number(oPC.stores); }));
+			var nMaxLiabilities = Math.max.apply(null, aPCs.map(function(oPC) { return Number(oPC.liabilities); }));
+			var nMaxNwc = Math.max.apply(null, aPCs.map(function(oPC) { return Math.abs(Number(oPC.debtors) + Number(oPC.inventory) + Number(oPC.stores) - Number(oPC.liabilities)); }));
 			var aRows = aPCs.map(function(oPC) {
-				var nAssets = oPC.debtors + oPC.inventory + oPC.stores;
-				var nLiabilities = oPC.liabilities;
+				var nAssets = Number(oPC.debtors) + Number(oPC.inventory) + Number(oPC.stores);
+				var nLiabilities = Number(oPC.liabilities);
 				var nNwc = nAssets - nLiabilities;
+				var nRatio = nLiabilities ? nAssets / nLiabilities : 0;
 				return {
 					code: oPC.code,
 					name: oPC.name,
@@ -87,20 +137,21 @@ sap.ui.define([
 					assetsBar: nMaxAssets ? nAssets / nMaxAssets * 100 : 0,
 					liabilitiesBar: nMaxLiabilities ? nLiabilities / nMaxLiabilities * 100 : 0,
 					nwcBar: nMaxNwc ? Math.abs(nNwc) / nMaxNwc * 100 : 0,
-					shareDisplay: (nNwc / oTotals.nwc * 100).toFixed(1) + "%",
-					ratioValue: nAssets / nLiabilities,
-					ratioDisplay: (nAssets / nLiabilities).toFixed(2),
-				ratioState: nAssets / nLiabilities < 1 ? "Warning" : "Success",
+					shareDisplay: (oTotals.nwc ? nNwc / oTotals.nwc * 100 : 0).toFixed(1) + "%",
+					ratioValue: nRatio,
+					ratioDisplay: nRatio.toFixed(2),
+					ratioState: nRatio < 1 ? "Warning" : "Success",
 					rowType: "Active"
 				};
 			});
 			var mSortKey = { nwc: "nwcValue", assets: "assetsValue", liabilities: "liabilitiesValue", ratio: "ratioValue" };
+			if (!mSortKey[sSortBy]) { Log.warning("Unknown profit-center sort key; defaulting to NWC"); sSortBy = "nwc"; }
 			aRows.sort(function(a, b) { return b[mSortKey[sSortBy] || "nwcValue"] - a[mSortKey[sSortBy] || "nwcValue"]; });
 			aRows.push({
 				code: "Total (" + aPCs.length + " PCs)", name: "", assetsDisplay: oTotals.assets.toFixed(2), liabilitiesDisplay: oTotals.liabilities.toFixed(2),
 				nwcDisplay: oTotals.nwc.toFixed(2), assetsValue: oTotals.assets, liabilitiesValue: oTotals.liabilities, nwcValue: oTotals.nwc,
 				assetsBar: 100, liabilitiesBar: 100, nwcBar: 100, shareDisplay: "100.0%",
-				ratioValue: oTotals.assets / oTotals.liabilities, ratioDisplay: (oTotals.assets / oTotals.liabilities).toFixed(2),
+				ratioValue: oTotals.liabilities ? oTotals.assets / oTotals.liabilities : 0, ratioDisplay: (oTotals.liabilities ? oTotals.assets / oTotals.liabilities : 0).toFixed(2),
 				ratioState: "None", rowType: "Inactive", highlight: "Information", isTotal: true
 			});
 			return aRows;
@@ -108,15 +159,18 @@ sap.ui.define([
 
 		_buildProfitCenterObservations: function() {
 			var aPCs = this._getProfitCenterData().map(function(oPC) {
-				var nAssets = oPC.debtors + oPC.inventory + oPC.stores;
-				var nLiabilities = oPC.liabilities;
-				return { code: oPC.code, name: oPC.name, nwc: nAssets - nLiabilities, ratio: nAssets / nLiabilities };
+				var nAssets = Number(oPC.debtors) + Number(oPC.inventory) + Number(oPC.stores);
+				var nLiabilities = Number(oPC.liabilities);
+				return { code: oPC.code, name: oPC.name, nwc: nAssets - nLiabilities, ratio: nLiabilities ? nAssets / nLiabilities : 0 };
 			});
+			if (!aPCs.length) {
+				return { topThreeShare: "0.0", topThreeCodes: "", lowestRatio: "0.00", lowestRatioCode: "", lowestRatioName: "", highestRatio: "0.00", highestRatioCode: "", highestRatioName: "" };
+			}
 			var oTotals = this._summarizeProfitCenters(this._getProfitCenterData());
 			var aByNwc = aPCs.slice().sort(function(a, b) { return b.nwc - a.nwc; });
 			var aByRatio = aPCs.slice().sort(function(a, b) { return a.ratio - b.ratio; });
 			return {
-				topThreeShare: (aByNwc.slice(0, 3).reduce(function(nSum, oPC) { return nSum + oPC.nwc; }, 0) / oTotals.nwc * 100).toFixed(1),
+				topThreeShare: (oTotals.nwc ? aByNwc.slice(0, 3).reduce(function(nSum, oPC) { return nSum + oPC.nwc; }, 0) / oTotals.nwc * 100 : 0).toFixed(1),
 				topThreeCodes: aByNwc.slice(0, 3).map(function(oPC) { return oPC.code; }).join(", "),
 				lowestRatio: aByRatio[0].ratio.toFixed(2),
 				lowestRatioCode: aByRatio[0].code,
@@ -153,18 +207,18 @@ sap.ui.define([
 				var oRow = { sr: oDef.sr, label: oDef.label, highlight: oDef.highlight || "None" };
 				var nTotal = 0;
 				aPCs.forEach(function(oPC) {
-					var nAssets = oPC.debtors + oPC.inventory + oPC.stores;
-					var nLiabilities = oPC.liabilities;
+					var nAssets = Number(oPC.debtors) + Number(oPC.inventory) + Number(oPC.stores);
+					var nLiabilities = Number(oPC.liabilities);
 					var nValue;
 					if (oDef.kind === "assets") { nValue = nAssets; }
 					else if (oDef.kind === "liabilities") { nValue = -nLiabilities; }
 					else if (oDef.kind === "nwc") { nValue = nAssets - nLiabilities; }
-					else if (oDef.kind === "ratio") { nValue = nAssets / nLiabilities; }
-					else { nValue = oPC[oDef.key] * oDef.sign; }
+					else if (oDef.kind === "ratio") { nValue = nLiabilities ? nAssets / nLiabilities : 0; }
+					else { nValue = Number(oPC[oDef.key]) * oDef.sign; }
 					oRow[oPC.code] = oDef.kind === "ratio" ? nValue.toFixed(2) + "x" : this._formatBalance(nValue);
 					if (oDef.kind !== "ratio") { nTotal += nValue; }
 				}, this);
-				if (oDef.kind === "ratio") { oRow.TOTAL = (oTotals.assets / oTotals.liabilities).toFixed(2) + "x"; }
+				if (oDef.kind === "ratio") { oRow.TOTAL = (oTotals.liabilities ? oTotals.assets / oTotals.liabilities : 0).toFixed(2) + "x"; }
 				else { oRow.TOTAL = this._formatBalance(nTotal); }
 				return oRow;
 			}, this);
@@ -194,7 +248,9 @@ sap.ui.define([
 		},
 
 		_formatBalance: function(nValue) {
-			return nValue < 0 ? Math.abs(nValue).toFixed(2) + "-" : nValue.toFixed(2);
+			var nAmount = Number(nValue);
+			if (!isFinite(nAmount)) { return "—"; }
+			return nAmount < 0 ? Math.abs(nAmount).toFixed(2) + "-" : nAmount.toFixed(2);
 		},
 
 		onProfitCenterChange: function(oEvent) {
@@ -204,14 +260,14 @@ sap.ui.define([
 			var oChangedItem = oEvent.getParameter("changedItem");
 			var bSelected = oEvent.getParameter("selected");
 			var bSelectAll = oChangedItem && oChangedItem.getKey() === "ALL" && bSelected;
-			var aSelected = bSelectAll || (aKeys.indexOf("ALL") !== -1 && aKeys.length === 1) ? aAllCodes : aKeys.filter(function(sKey) { return sKey !== "ALL"; });
+			var aSelected = bSelectAll || (aKeys.indexOf("ALL") !== -1 && aKeys.length === 1) ? aAllCodes : aKeys.filter(function(sKey) { return sKey !== "ALL" && aAllCodes.indexOf(sKey) !== -1; });
 			if (oChangedItem && oChangedItem.getKey() === "ALL" && !bSelected) { aSelected = aKeys.filter(function(sKey) { return sKey !== "ALL"; }); }
 			var aDisplayKeys = bSelectAll || aSelected.length === aAllCodes.length ? ["ALL"] : aSelected;
 			oControl.setSelectedKeys(aDisplayKeys);
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/selectedProfitCenterKeys", aDisplayKeys);
 			oModel.setProperty("/selectedProfitCenters", aSelected);
-			this.applySelection();
+			this._oDashboardController.markFiltersDirty();
 		},
 
 		onProfitCenterSortChange: function(oEvent) {
@@ -230,30 +286,49 @@ sap.ui.define([
 				this._oDashboardController.byId("profitCenterFilter").setSelectedKeys([sCode]);
 				this.getView().getModel("dashboard").setProperty("/selectedProfitCenterKeys", [sCode]);
 				this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", [sCode]);
-				this.applySelection();
+				this._oDashboardController.markFiltersDirty();
 			}
 		},
 
 		onExportProfitCenter: function() {
-			var aSelected = this.getView().getModel("dashboard").getProperty("/selectedProfitCenters") || [];
+			var oModel = this.getView().getModel("dashboard");
+			var aSelected = oModel.getProperty("/selectedProfitCenters") || [];
+			if (!aSelected.length || !oModel.getProperty("/profitCenterPositionRows").length) {
+				MessageBox.information("Select one or more profit centers before exporting.");
+				return;
+			}
 			var aPCs = this._getProfitCenterData().filter(function(oPC) { return aSelected.indexOf(oPC.code) !== -1; });
-			var aRows = this.getView().getModel("dashboard").getProperty("/profitCenterPositionRows");
+			var aRows = oModel.getProperty("/profitCenterPositionRows");
 			var aColumns = [
 				{ label: "No.", property: "sr", type: EdmType.String },
 				{ label: "Particulars", property: "label", type: EdmType.String }
 			].concat(aPCs.map(function(oPC) { return { label: oPC.code + " " + oPC.name, property: oPC.code, type: EdmType.String }; }));
 			aColumns.push({ label: "Total", property: "TOTAL", type: EdmType.String });
-			var oSpreadsheet = new Spreadsheet({
-				workbook: { columns: aColumns, context: { sheetName: "Profit Center Position" } },
-				dataSource: aRows,
-				fileName: "Working_Capital_Profit_Center.xlsx"
-			});
-			oSpreadsheet.build().then(function() {
-				oSpreadsheet.destroy();
-			}, function() {
-				oSpreadsheet.destroy();
+			var oView = this._oDashboardController.getView();
+			var oSpreadsheet;
+			oView.setBusyIndicatorDelay(0);
+			oView.setBusy(true);
+			try {
+				oSpreadsheet = new Spreadsheet({
+					workbook: { columns: aColumns, context: { sheetName: "Profit Center Position" } },
+					dataSource: aRows,
+					fileName: "Working_Capital_Profit_Center.xlsx"
+				});
+				oSpreadsheet.build().then(function() {
+					Log.info("Profit-center workbook exported for " + aSelected.length + " center(s)");
+				}, function(oError) {
+					Log.error("Profit-center workbook export failed", oError && oError.stack ? oError.stack : String(oError));
+					MessageBox.error("The profit center workbook could not be created.");
+				}).then(function() {
+					if (oSpreadsheet) { oSpreadsheet.destroy(); }
+					oView.setBusy(false);
+				});
+			} catch (oError) {
+				if (oSpreadsheet) { oSpreadsheet.destroy(); }
+				oView.setBusy(false);
+				Log.error("Profit-center workbook export failed", oError && oError.stack ? oError.stack : String(oError));
 				MessageBox.error("The profit center workbook could not be created.");
-			});
+			}
 		}
 	});
 });

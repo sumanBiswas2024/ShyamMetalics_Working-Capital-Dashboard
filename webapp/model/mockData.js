@@ -15,7 +15,7 @@ sap.ui.define([], function() {
 	};
 	var mAllocated = {};
 	var aProfitCenterEntitySet = aProfitCenterMaster.map(function(aMaster, i) {
-		var oRecord = { code: aMaster[0], name: aMaster[1] };
+		var oRecord = { companyCode: "1000", code: aMaster[0], name: aMaster[1] };
 		Object.keys(mMockTotals).forEach(function(sField) {
 			var nValue = i === aWeights.length - 1 ? +(mMockTotals[sField] - (mAllocated[sField] || 0)).toFixed(2) : +((mMockTotals[sField] * aWeights[i]).toFixed(2));
 			oRecord[sField] = nValue;
@@ -26,7 +26,7 @@ sap.ui.define([], function() {
 		return oRecord;
 	});
 	var oTotalEntity = Object.assign({
-		companyCode: "1000", asOf: "31.03.2024", currency: "Cr."
+		companyCode: "1000", asOf: "30.11.2026", currency: "Cr."
 	}, mMockTotals);
 	oTotalEntity.assets = oTotalEntity.debtors + oTotalEntity.inventory + oTotalEntity.stores;
 	oTotalEntity.liabilities = oTotalEntity.creditors + oTotalEntity.advance + oTotalEntity.lcImport + oTotalEntity.lcDomestic + oTotalEntity.treds + oTotalEntity.wcdl + oTotalEntity.ccAccount;
@@ -39,8 +39,8 @@ sap.ui.define([], function() {
 			{ code: "2000", name: "Demo Steel Processing Ltd." }
 		],
 		companyCode: "1000",
-		postingDateFrom: "01.01.2024",
-		postingDateTo: "31.03.2024",
+		postingDateFrom: "01.11.2026",
+		postingDateTo: "30.11.2026",
 		assets: oTotalEntity.assets.toFixed(2),
 		liabilities: oTotalEntity.liabilities.toFixed(2),
 		nwc: oTotalEntity.nwc.toFixed(2),
@@ -57,7 +57,7 @@ sap.ui.define([], function() {
 		wcdl: "20.00",
 		ccAccount: "16.00",
 		debtorShare: oTotalEntity.debtorShare.toFixed(2),
-		asOf: "31.03.2024",
+		asOf: "30.11.2026",
 		// Mock OData-like entity sets: replace these arrays with the corresponding backend entity sets.
 		entitySets: {
 			TotalWorkingCapital: [oTotalEntity],
