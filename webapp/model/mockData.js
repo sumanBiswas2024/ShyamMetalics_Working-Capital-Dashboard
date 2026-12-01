@@ -7,6 +7,13 @@ sap.ui.define([], function() {
 		["PC1400", "Projects"], ["PC1500", "Retail"], ["PC1600", "Corporate"],
 		["PC1700", "Infrastructure"], ["PC1800", "Logistics"], ["PC1900", "Energy"], ["PC2000", "Other Operations"]
 	];
+	var aCompanyCodeValueHelp = [
+		{ code: "1000", name: "Shyam Metalics and Energy Ltd." },
+		{ code: "2000", name: "Demo Steel Processing Ltd." }
+	];
+	var aProfitCenterValueHelp = aProfitCenterMaster.map(function(aMaster) {
+		return { companyCode: "1000", code: aMaster[0], name: aMaster[1] };
+	});
 	var aWeights = [0.15, 0.14, 0.13, 0.12, 0.11, 0.10, 0.09, 0.07, 0.05, 0.04];
 	var mMockTotals = {
 		debtors: 82.39, inventory: 25, stores: 10,
@@ -34,10 +41,7 @@ sap.ui.define([], function() {
 	oTotalEntity.ratio = oTotalEntity.assets / oTotalEntity.liabilities;
 	oTotalEntity.debtorShare = oTotalEntity.debtors / oTotalEntity.assets * 100;
 	return {
-		companies: [
-			{ code: "1000", name: "Shyam Metalics and Energy Ltd." },
-			{ code: "2000", name: "Demo Steel Processing Ltd." }
-		],
+		companies: aCompanyCodeValueHelp,
 		companyCode: "1000",
 		postingDateFrom: "01.11.2026",
 		postingDateTo: "30.11.2026",
@@ -60,6 +64,8 @@ sap.ui.define([], function() {
 		asOf: "30.11.2026",
 		// Mock OData-like entity sets: replace these arrays with the corresponding backend entity sets.
 		entitySets: {
+			CompanyCodeValueHelp: aCompanyCodeValueHelp,
+			ProfitCenterValueHelp: aProfitCenterValueHelp,
 			TotalWorkingCapital: [oTotalEntity],
 			ProfitCenterWorkingCapital: aProfitCenterEntitySet
 		},

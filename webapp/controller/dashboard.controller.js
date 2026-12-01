@@ -3,17 +3,24 @@ sap.ui.define([
 	"sap/ui/model/json/JSONModel",
 	"sap/m/MessageToast",
 	"sap/m/MessageBox",
+	"sap/m/SelectDialog",
+	"sap/m/StandardListItem",
+	"sap/ui/model/Filter",
+	"sap/ui/model/FilterOperator",
 	"sap/viz/ui5/controls/Popover",
 	"Z_Working_Capital_Shyam_Metalics/model/mockData",
 	"sap/ui/core/ResizeHandler",
 	"sap/base/Log"
-], function(Controller, JSONModel, MessageToast, MessageBox, VizPopover, MockData, ResizeHandler, Log) {
+	], function(Controller, JSONModel, MessageToast, MessageBox, SelectDialog, StandardListItem, Filter, FilterOperator, VizPopover, MockData, ResizeHandler, Log) {
 	"use strict";
 
 	return Controller.extend("Z_Working_Capital_Shyam_Metalics.controller.dashboard", {
 		onInit: function() {
 			this._oData = MockData;
 			var oInitialData = Object.assign({}, this._oData);
+			oInitialData.companyCodeValueHelp = this._getValueHelpEntitySet("CompanyCodeValueHelp");
+			oInitialData.companyCodeInput = "";
+			oInitialData.profitCenterSelectionText = "";
 			oInitialData.scenario = "company";
 			oInitialData.isCompanyScenario = true;
 			oInitialData.isProfitCenterScenario = false;
@@ -28,6 +35,11 @@ sap.ui.define([
 			this.getView().setModel(oDashboardModel, "dashboard");
 			this.byId("profitCenterScenarioView").getController().initialize(this._oData, this);
 			this._applyScenarioKpis();
+		},
+
+		_getValueHelpEntitySet: function(sName) {
+			var aRecords = this._oData && this._oData.entitySets && this._oData.entitySets[sName];
+			return Array.isArray(aRecords) ? aRecords.slice() : [];
 		},
 
 		_getTotalRecord: function(sCompanyCode) {
@@ -87,6 +99,10 @@ sap.ui.define([
 		_clearFiltersDirty: function() {
 			this.getView().getModel("dashboard").setProperty("/filtersDirty", false);
 			this._setReportBlur(false);
+		},
+
+		onProfitCenterHelp: function() {
+			this.byId("profitCenterScenarioView").getController().onProfitCenterHelp();
 		},
 
 		onFilterInputChange: function() {
@@ -375,10 +391,6 @@ sap.ui.define([
 			}
 		},
 
-		onProfitCenterChange: function(oEvent) {
-			this.byId("profitCenterScenarioView").getController().onProfitCenterChange(oEvent);
-		},
-
 		onGo: function() {
 			var sCompany = this.byId("companyCode").getValue().trim();
 			var oCompanyField = this.byId("companyCode");
@@ -390,7 +402,7 @@ sap.ui.define([
 			var oTo = oToField.getDateValue();
 			var aMissing = [];
 			var bCompanyFormatValid = /^\d{4}$/.test(sCompany);
-			var aCompanies = this._oData && Array.isArray(this._oData.companies) ? this._oData.companies : [];
+			var aCompanies = this._getValueHelpEntitySet("CompanyCodeValueHelp");
 			var bCompanyKnown = aCompanies.some(function(oCompany) { return oCompany && oCompany.code === sCompany; });
 			if (!bCompanyFormatValid || !bCompanyKnown) {
 				aMissing.push("Company Code");
@@ -479,7 +491,7 @@ sap.ui.define([
 				} finally {
 					oView.setBusy(false);
 				}
-			}.bind(this), 0);
+			}.bind(this), 250);
 		},
 
 		onReset: function() {
@@ -488,10 +500,12 @@ sap.ui.define([
 			this.byId("companyCode").setValue("").setValueState("None");
 			this.byId("dateFrom").setDateValue(null).setValueState("None");
 			this.byId("dateTo").setDateValue(null).setValueState("None");
-			this.byId("profitCenterFilter").setSelectedKeys([]);
+			this.byId("profitCenterFilter").setValue("");
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenterKeys", []);
 			this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", []);
 			this.getView().getModel("dashboard").setProperty("/companyCodeValue", "");
+			this.getView().getModel("dashboard").setProperty("/companyCodeInput", "");
+			this.getView().getModel("dashboard").setProperty("/profitCenterSelectionText", "");
 			this.getView().getModel("dashboard").setProperty("/noData", false);
 			this.getView().getModel("dashboard").setProperty("/noDataScenarioOnly", false);
 			this.getView().getModel("dashboard").setProperty("/emptyStateText", "Enter Company Code and the Posting Date range above, then press Go to view the report.");
@@ -502,15 +516,55 @@ sap.ui.define([
 		},
 
 		onCompanyHelp: function() {
-			var aCompanies = this._oData && Array.isArray(this._oData.companies) ? this._oData.companies : [];
+			var aCompanies = this.getView().getModel("dashboard").getProperty("/companyCodeValueHelp") || [];
 			if (!aCompanies.length) {
 				MessageBox.information("No company codes are available.");
 				return;
 			}
-			var sCompanies = aCompanies.map(function(oCompany) {
-				return oCompany.code + " – " + oCompany.name;
-			}).join("\n");
-			MessageBox.information("Demo company codes:\n" + sCompanies);
+			if (!this._oCompanyCodeDialog) {
+				this._oCompanyCodeDialog = new SelectDialog({
+					title: "Select Company Code",
+					noDataText: "No company codes found",
+					rememberSelections: false,
+					items: {
+						path: "dashboard>/companyCodeValueHelp",
+						template: new StandardListItem({
+							title: "{dashboard>code}",
+							description: "{dashboard>name}"
+						})
+					},
+					search: this._filterCompanyCodeHelp.bind(this),
+					liveChange: this._filterCompanyCodeHelp.bind(this),
+					confirm: function(oEvent) {
+						var oItem = oEvent.getParameter("selectedItem");
+						var oContext = oItem && oItem.getBindingContext("dashboard");
+						var sCode = oContext && oContext.getProperty("code");
+						if (sCode) {
+							var oInput = this.byId("companyCode");
+							var bChanged = oInput.getValue() !== sCode;
+							oInput.setValue(sCode).setValueState("None").setValueStateText("");
+							this.getView().getModel("dashboard").setProperty("/companyCodeInput", sCode);
+							if (bChanged) { this.markFiltersDirty(); }
+						}
+					}.bind(this)
+				});
+				this.getView().addDependent(this._oCompanyCodeDialog);
+			}
+			this._oCompanyCodeDialog.getBinding("items").filter([]);
+			this._oCompanyCodeDialog.open();
+		},
+
+		_filterCompanyCodeHelp: function(oEvent) {
+			var sQuery = oEvent.getParameter("value") || "";
+			var oBinding = oEvent.getSource().getBinding("items");
+			if (!oBinding) { return; }
+			oBinding.filter(sQuery ? [new Filter({
+				filters: [
+					new Filter("code", FilterOperator.Contains, sQuery),
+					new Filter("name", FilterOperator.Contains, sQuery)
+				],
+				and: false
+			})] : []);
 		},
 
 		_formatDate: function(oDate) {

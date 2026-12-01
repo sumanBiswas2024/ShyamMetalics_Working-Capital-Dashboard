@@ -4,10 +4,20 @@ sap.ui.define([
 	"sap/ui/export/Spreadsheet",
 	"sap/ui/export/EdmType",
 	"sap/ui/table/Column",
+	"sap/m/HBox",
 	"sap/m/VBox",
 	"sap/m/Text",
+	"sap/m/Label",
+	"sap/m/Dialog",
+	"sap/m/SearchField",
+	"sap/m/CheckBox",
+	"sap/m/List",
+	"sap/m/Button",
+	"sap/m/StandardListItem",
+	"sap/ui/model/Filter",
+	"sap/ui/model/FilterOperator",
 	"sap/base/Log"
-], function(Controller, MessageBox, Spreadsheet, EdmType, TableColumn, VBox, Text, Log) {
+], function(Controller, MessageBox, Spreadsheet, EdmType, TableColumn, HBox, VBox, Text, Label, Dialog, SearchField, CheckBox, List, Button, StandardListItem, Filter, FilterOperator, Log) {
 	"use strict";
 
 	return Controller.extend("Z_Working_Capital_Shyam_Metalics.controller.profitCenter", {
@@ -18,6 +28,7 @@ sap.ui.define([
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/selectedProfitCenters", []);
 			oModel.setProperty("/selectedProfitCenterKeys", []);
+			oModel.setProperty("/profitCenterSelectionText", "");
 			oModel.setProperty("/profitCenterSort", "nwc");
 			this._setProfitCenterOptions(oModel);
 			oModel.setProperty("/profitCenterComparison", []);
@@ -28,9 +39,15 @@ sap.ui.define([
 		},
 
 		_setProfitCenterOptions: function(oModel) {
-			oModel.setProperty("/profitCenterOptions", [{ code: "ALL", label: "All profit centers" }].concat(this._getProfitCenterData().map(function(oPC) {
-				return { code: oPC.code, label: oPC.code + " · " + oPC.name };
-			})));
+			oModel.setProperty("/profitCenterOptions", this._getProfitCenterValueHelpData().map(function(oPC) {
+				return { companyCode: oPC.companyCode, code: oPC.code, name: oPC.name, label: oPC.code, selected: false };
+			}));
+		},
+
+		_getProfitCenterValueHelpData: function() {
+			var aRecords = this._oData && this._oData.entitySets && this._oData.entitySets.ProfitCenterValueHelp;
+			if (!Array.isArray(aRecords) || !this._sCompanyCode) { return []; }
+			return aRecords.filter(function(oRecord) { return oRecord && oRecord.companyCode === this._sCompanyCode; }, this);
 		},
 
 		setCompanyCode: function(sCompanyCode) {
@@ -39,7 +56,8 @@ sap.ui.define([
 				var oModel = this.getView().getModel("dashboard");
 				oModel.setProperty("/selectedProfitCenters", []);
 				oModel.setProperty("/selectedProfitCenterKeys", []);
-				this._oDashboardController.byId("profitCenterFilter").setSelectedKeys([]);
+				oModel.setProperty("/profitCenterSelectionText", "");
+				this._oDashboardController.byId("profitCenterFilter").setValue("");
 				this._setProfitCenterOptions(oModel);
 				var oObservations = this._buildProfitCenterObservations();
 				Object.keys(oObservations).forEach(function(sKey) { oModel.setProperty("/" + sKey, oObservations[sKey]); });
@@ -253,21 +271,109 @@ sap.ui.define([
 			return nAmount < 0 ? Math.abs(nAmount).toFixed(2) + "-" : nAmount.toFixed(2);
 		},
 
-		onProfitCenterChange: function(oEvent) {
-			var oControl = oEvent.getSource();
-			var aKeys = oControl.getSelectedKeys();
-			var aAllCodes = this._getProfitCenterData().map(function(oPC) { return oPC.code; });
-			var oChangedItem = oEvent.getParameter("changedItem");
-			var bSelected = oEvent.getParameter("selected");
-			var bSelectAll = oChangedItem && oChangedItem.getKey() === "ALL" && bSelected;
-			var aSelected = bSelectAll || (aKeys.indexOf("ALL") !== -1 && aKeys.length === 1) ? aAllCodes : aKeys.filter(function(sKey) { return sKey !== "ALL" && aAllCodes.indexOf(sKey) !== -1; });
-			if (oChangedItem && oChangedItem.getKey() === "ALL" && !bSelected) { aSelected = aKeys.filter(function(sKey) { return sKey !== "ALL"; }); }
-			var aDisplayKeys = bSelectAll || aSelected.length === aAllCodes.length ? ["ALL"] : aSelected;
-			oControl.setSelectedKeys(aDisplayKeys);
+		onProfitCenterHelp: function() {
+			var oModel = this.getView().getModel("dashboard");
+			var aOptions = oModel.getProperty("/profitCenterOptions") || [];
+			if (!this.hasCompanyData() || !aOptions.length) {
+				MessageBox.information("Load a company with profit-center data before selecting profit centers.");
+				return;
+			}
+			var aSelected = oModel.getProperty("/selectedProfitCenters") || [];
+			var aAllCodes = this._getProfitCenterValueHelpData().map(function(oPC) { return oPC.code; });
+			this._aProfitCenterDialogSelection = aAllCodes.filter(function(sCode) { return aSelected.indexOf(sCode) !== -1; });
+			if (!this._oProfitCenterDialog) {
+				this._oProfitCenterSearch = new SearchField({ placeholder: "Search profit centers", liveChange: this._filterProfitCenterHelp.bind(this) });
+				this._oProfitCenterSelectAll = new CheckBox({ select: this._onProfitCenterSelectAll.bind(this) });
+				this._oProfitCenterSelectAllRow = new HBox({
+					alignItems: "Center",
+					items: [this._oProfitCenterSelectAll, new Label({ text: "Select All", labelFor: this._oProfitCenterSelectAll.getId() })]
+				}).addStyleClass("profitCenterSelectAll");
+				this._oProfitCenterList = new List({
+					mode: "MultiSelect",
+					includeItemInSelection: true,
+					noDataText: "No profit centers found for this company",
+					items: {
+						path: "dashboard>/profitCenterOptions",
+						template: new StandardListItem({ title: "{dashboard>label}", description: "{dashboard>name}" })
+					},
+					selectionChange: this._onProfitCenterListSelectionChange.bind(this)
+				});
+				this._oProfitCenterDialog = new Dialog({
+					title: "Select Profit Centers",
+					contentWidth: "32rem",
+					contentHeight: "28rem",
+					resizable: true,
+					content: [this._oProfitCenterSearch, this._oProfitCenterSelectAllRow, this._oProfitCenterList],
+					beginButton: new Button({ text: "OK", type: "Emphasized", press: this._onProfitCenterHelpConfirm.bind(this) }),
+					endButton: new Button({ text: "Cancel", press: function() { this._oProfitCenterDialog.close(); }.bind(this) })
+				});
+				this.getView().addDependent(this._oProfitCenterDialog);
+			}
+			this._bSelectingAllProfitCenters = true;
+			this._oProfitCenterList.getItems().forEach(function(oItem) {
+				var oContext = oItem.getBindingContext("dashboard");
+				oItem.setSelected(!!oContext && aSelected.indexOf(oContext.getProperty("code")) !== -1);
+			});
+			this._bSelectingAllProfitCenters = false;
+			this._oProfitCenterSelectAll.setSelected(aAllCodes.length > 0 && this._aProfitCenterDialogSelection.length === aAllCodes.length);
+			this._oProfitCenterSearch.setValue("");
+			this._oProfitCenterList.getBinding("items").filter([]);
+			this._oProfitCenterDialog.open();
+		},
+
+		_filterProfitCenterHelp: function(oEvent) {
+			var sQuery = oEvent.getParameter("newValue");
+			if (sQuery === undefined) { sQuery = oEvent.getParameter("value"); }
+			sQuery = (sQuery || "").trim();
+			var oBinding = this._oProfitCenterList && this._oProfitCenterList.getBinding("items");
+			if (!oBinding) { return; }
+			oBinding.filter(sQuery ? [new Filter({
+				filters: [
+					new Filter("code", FilterOperator.Contains, sQuery),
+					new Filter("name", FilterOperator.Contains, sQuery)
+				],
+				and: false
+			})] : []);
+		},
+
+		_onProfitCenterSelectAll: function(oEvent) {
+			var bSelectAll = oEvent.getParameter("selected");
+			var aAllCodes = this._getProfitCenterValueHelpData().map(function(oPC) { return oPC.code; });
+			this._aProfitCenterDialogSelection = bSelectAll ? aAllCodes.slice() : [];
+			this._oProfitCenterSearch.setValue("");
+			this._oProfitCenterList.getBinding("items").filter([]);
+			this._bSelectingAllProfitCenters = true;
+			this._oProfitCenterList.getItems().forEach(function(oItem) { oItem.setSelected(bSelectAll); });
+			this._bSelectingAllProfitCenters = false;
+		},
+
+		_onProfitCenterListSelectionChange: function(oEvent) {
+			if (this._bSelectingAllProfitCenters) { return; }
+			var oItem = oEvent.getParameter("listItem");
+			var oContext = oItem && oItem.getBindingContext("dashboard");
+			var sCode = oContext && oContext.getProperty("code");
+			if (!sCode) { return; }
+			this._aProfitCenterDialogSelection = this._aProfitCenterDialogSelection || [];
+			var iSelectedIndex = this._aProfitCenterDialogSelection.indexOf(sCode);
+			if (oEvent.getParameter("selected") && iSelectedIndex === -1) { this._aProfitCenterDialogSelection.push(sCode); }
+			else if (!oEvent.getParameter("selected") && iSelectedIndex !== -1) { this._aProfitCenterDialogSelection.splice(iSelectedIndex, 1); }
+			var aAllCodes = this._getProfitCenterValueHelpData().map(function(oPC) { return oPC.code; });
+			this._oProfitCenterSelectAll.setSelected(aAllCodes.length > 0 && this._aProfitCenterDialogSelection.length === aAllCodes.length);
+		},
+
+		_onProfitCenterHelpConfirm: function() {
+			var aAllCodes = this._getProfitCenterValueHelpData().map(function(oPC) { return oPC.code; });
+			var aChosenCodes = this._aProfitCenterDialogSelection || [];
+			var aSelected = aAllCodes.filter(function(sCode) { return aChosenCodes.indexOf(sCode) !== -1; });
+			var bAllSelected = aAllCodes.length > 0 && aSelected.length === aAllCodes.length;
+			var aDisplayKeys = aSelected.slice();
+			var sSelectionText = bAllSelected ? "All profit centers (" + aSelected.length + ")" : aSelected.join(", ");
 			var oModel = this.getView().getModel("dashboard");
 			oModel.setProperty("/selectedProfitCenterKeys", aDisplayKeys);
 			oModel.setProperty("/selectedProfitCenters", aSelected);
+			oModel.setProperty("/profitCenterSelectionText", sSelectionText);
 			this._oDashboardController.markFiltersDirty();
+			this._oProfitCenterDialog.close();
 		},
 
 		onProfitCenterSortChange: function(oEvent) {
@@ -283,12 +389,14 @@ sap.ui.define([
 			var oContext = oPressedItem && oPressedItem.getBindingContext("dashboard");
 			var sCode = oContext && oContext.getProperty("code");
 			if (sCode && sCode.indexOf("Total (") !== 0) {
-				this._oDashboardController.byId("profitCenterFilter").setSelectedKeys([sCode]);
-				this.getView().getModel("dashboard").setProperty("/selectedProfitCenterKeys", [sCode]);
-				this.getView().getModel("dashboard").setProperty("/selectedProfitCenters", [sCode]);
+				var oModel = this.getView().getModel("dashboard");
+				this._oDashboardController.byId("profitCenterFilter").setValue(sCode);
+				oModel.setProperty("/selectedProfitCenterKeys", [sCode]);
+				oModel.setProperty("/selectedProfitCenters", [sCode]);
+				oModel.setProperty("/profitCenterSelectionText", sCode);
 				this._oDashboardController._clearFiltersDirty();
-				this.getView().getModel("dashboard").setProperty("/hasData", true);
-				this.getView().getModel("dashboard").setProperty("/noData", false);
+				oModel.setProperty("/hasData", true);
+				oModel.setProperty("/noData", false);
 				this.applySelection();
 			}
 		},

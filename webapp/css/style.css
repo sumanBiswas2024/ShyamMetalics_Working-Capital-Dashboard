@@ -982,6 +982,19 @@ body,
     font-size: 0;
 }
 
+.profitCenterSelectAll {
+    padding: .35rem 1rem;
+    gap: .45rem;
+    border-bottom: 1px solid var(--wc-border);
+    background: var(--wc-blue-soft);
+}
+
+.profitCenterSelectAll .sapMLabel {
+    color: var(--wc-navy-800);
+    font-weight: 600;
+    cursor: pointer;
+}
+
 
 /* Key observations */
 

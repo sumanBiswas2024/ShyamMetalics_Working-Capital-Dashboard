@@ -20,12 +20,11 @@
 								<Panel class="filterPanel" backgroundDesign="Transparent">
 									<content>
 										<HBox class="filterRow" wrap="Wrap" alignItems="End">
-											<VBox class="filterField"><Label text="Company Code" required="true"/><Input id="companyCode" placeholder="Select company code" maxLength="4" liveChange="onFilterInputChange" showValueHelp="true" valueHelpRequest="onCompanyHelp"/></VBox>
+											<VBox class="filterField"><Label text="Company Code" required="true"/><Input id="companyCode" value="{dashboard>/companyCodeInput}" placeholder="Select company code" maxLength="4" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onCompanyHelp"/></VBox>
 											<VBox class="filterField"><Label text="Posting Date From" required="true"/><DatePicker id="dateFrom" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY" change="onFilterInputChange"/></VBox>
 											<VBox class="filterField"><Label text="Posting Date To" required="true"/><DatePicker id="dateTo" valueFormat="dd.MM.yyyy" displayFormat="dd.MM.yyyy" placeholder="DD.MM.YYYY" change="onFilterInputChange"/></VBox>
 											<VBox class="filterField optional profitCenterFilterField" visible="{dashboard>/isProfitCenterScenario}"><Label text="Profit Centers"/>
-												<MultiComboBox id="profitCenterFilter" selectedKeys="{dashboard>/selectedProfitCenterKeys}" selectionChange="onProfitCenterChange"
-													items="{dashboard>/profitCenterOptions}" placeholder="Select one or more profit centers"><core:Item key="{dashboard>code}" text="{dashboard>label}"/></MultiComboBox>
+												<Input id="profitCenterFilter" value="{dashboard>/profitCenterSelectionText}" placeholder="Select one or more profit centers" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onProfitCenterHelp"/>
 											</VBox>
 											<Button text="Go" type="Emphasized" press="onGo" class="goButton"/><Button text="Reset" type="Transparent" press="onReset" class="resetButton"/>
 										</HBox>
