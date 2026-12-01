@@ -1,20 +1,16 @@
-/* =====================================================================
-   Shyam Metalics – Working Capital Report
-   Premium dashboard theme (CSS only – no view / controller changes)
-   Drop-in replacement for webapp/css/style.css
-   ===================================================================== */
+/* Shyam Metalics working capital dashboard: graphite, brand red and molten orange. */
 
 
 /* ---------- 1. Design tokens (single place to change the theme) ------- */
 
 :root {
     /* brand */
-    --wc-navy-900: #0a1f33;
+    --wc-navy-900: #202124;
     /* deep steel */
-    --wc-navy-800: #112e4a;
-    --wc-navy-700: #184668;
-    --wc-primary: #1b5a8c;
-    --wc-primary-soft: #e8f0f8;
+    --wc-navy-800: #292a2d;
+    --wc-navy-700: #3b3c40;
+    --wc-primary: #c5222a;
+    --wc-primary-soft: #fff0f0;
     --wc-accent: #ef7d00;
     /* molten metal – Shyam Metalics accent */
     --wc-accent-2: #ffb347;
@@ -120,7 +116,7 @@ body,
     right: 0;
     top: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--wc-navy-900), var(--wc-navy-700) 55%, var(--wc-accent));
+    background: linear-gradient(90deg, var(--wc-navy-900) 0%, var(--wc-primary) 58%, var(--wc-accent) 100%);
 }
 
 .brandBlock {
@@ -133,7 +129,7 @@ body,
     width: 2.6rem !important;
     height: 2.6rem !important;
     border-radius: 11px !important;
-    background: linear-gradient(135deg, var(--wc-navy-900) 0%, var(--wc-navy-700) 62%, var(--wc-accent) 160%) !important;
+    background: linear-gradient(135deg, var(--wc-navy-900) 0%, var(--wc-primary) 62%, var(--wc-accent) 160%) !important;
     color: #fff !important;
     font-weight: 800;
     letter-spacing: .02em;
@@ -328,7 +324,7 @@ body,
 }
 
 .goButton .sapMBtnInner {
-    background: linear-gradient(135deg, var(--wc-navy-700) 0%, var(--wc-navy-900) 100%) !important;
+    background: linear-gradient(135deg, var(--wc-primary) 0%, var(--wc-navy-900) 100%) !important;
     border-color: transparent !important;
     color: #fff !important;
     box-shadow: 0 4px 12px rgba(10, 31, 51, .30), inset 0 -2px 0 var(--wc-accent);
@@ -651,6 +647,8 @@ body,
     display: flex;
     flex-direction: column;
     flex: none;
+    /*height: 33rem;*/
+    /*min-height: 33rem;*/
     height: auto;
     min-height: 0;
 }
@@ -663,6 +661,7 @@ body,
     position: relative;
     flex: 1 1 auto;
     width: 100%;
+    /*min-height: 28.5rem;*/
     min-height: 22rem;
 }
 
@@ -1188,7 +1187,7 @@ body,
         grid-template-columns: minmax(0, 1fr);
     }
     .bridgePlot {
-        min-height: 20rem;
+        min-height: 28.5rem;
     }
     .topBar {
         padding: 0 .8rem;

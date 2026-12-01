@@ -31,7 +31,7 @@
 										</HBox>
 									</content>
 								</Panel>
-								<HBox class="kpiRow" wrap="Wrap" visible="{dashboard>/hasData}">
+								<HBox class="kpiRow" wrap="Wrap" visible="{= ${dashboard>/hasData} &amp;&amp; (${dashboard>/isCompanyScenario} || ${dashboard>/selectedProfitCenters}.length > 0) }">
 									<VBox class="kpiCard green"><Text text="Current Assets (Net)"/>
 										<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://wallet"/><ObjectNumber number="{dashboard>/assets}" unit="Cr."/></HBox><Text text="As on {dashboard>/asOf}" class="kpiFoot"/></VBox>
 									<VBox class="kpiCard orange"><Text text="Current Liabilities (Net)"/>
@@ -43,11 +43,11 @@
 									<VBox class="kpiCard teal"><Text text="Debtors (Net of Advances)"/>
 										<HBox alignItems="Center" class="kpiValueRow"><core:Icon src="sap-icon://group"/><ObjectNumber number="{dashboard>/debtors}" unit="Cr."/></HBox><Text text="{dashboard>/debtorShare}% of current assets" class="kpiFoot"/></VBox>
 								</HBox>
-								<VBox class="emptyState" visible="{= !${dashboard>/hasData} }">
+								<VBox class="emptyState" visible="{= !${dashboard>/hasData} || (${dashboard>/isProfitCenterScenario} &amp;&amp; ${dashboard>/selectedProfitCenters}.length === 0) }">
 									<core:Icon src="sap-icon://filter" class="emptyIcon"/>
-									<Title text="Choose the necessary input parameters" level="H2" class="emptyTitle"/>
-									<Text text="Enter Company Code and the Posting Date range above, then press Go to view the report." class="emptyText"/>
-									<Text text="Then select one or more Profit Centers to compare them." class="emptyHint" visible="{dashboard>/isProfitCenterScenario}"/>
+									<Title text="{= ${dashboard>/hasData} ? 'Select Profit Centers' : 'Choose the necessary input parameters' }" level="H2" class="emptyTitle"/>
+									<Text text="{= ${dashboard>/hasData} ? 'Select one or more profit centers above to view the report.' : 'Enter Company Code and the Posting Date range above, then press Go to view the report.' }" class="emptyText"/>
+									<Text text="Then select one or more Profit Centers to compare them." class="emptyHint" visible="{= ${dashboard>/isProfitCenterScenario} &amp;&amp; !${dashboard>/hasData} &amp;&amp; ${dashboard>/selectedProfitCenters}.length === 0 }"/>
 								</VBox>
 								<VBox id="companyScenarioView" visible="{= ${dashboard>/isCompanyScenario} &amp;&amp; ${dashboard>/hasData} }" class="scenarioView">
 									<HBox class="chartRow" wrap="Wrap">
@@ -151,8 +151,8 @@
 									</HBox>
 								</VBox>
 								<mvc:XMLView id="profitCenterScenarioView" viewName="Z_Working_Capital_Shyam_Metalics.view.profitCenter"
-									visible="{= ${dashboard>/isProfitCenterScenario} &amp;&amp; ${dashboard>/hasData} }"/>
-								<Text text="All amounts are in Crores | As on {dashboard>/asOf} | Demo data" class="footerNote" visible="{dashboard>/hasData}"/>
+									visible="{= ${dashboard>/isProfitCenterScenario} &amp;&amp; ${dashboard>/hasData} &amp;&amp; ${dashboard>/selectedProfitCenters}.length > 0 }"/>
+								<Text text="All amounts are in Crores | As on {dashboard>/asOf} | Demo data" class="footerNote" visible="{= ${dashboard>/hasData} &amp;&amp; (${dashboard>/isCompanyScenario} || ${dashboard>/selectedProfitCenters}.length > 0) }"/>
 							</VBox>
 						</VBox>
 					</VBox>
