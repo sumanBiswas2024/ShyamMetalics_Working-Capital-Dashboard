@@ -8,8 +8,8 @@
 					<VBox class="wcShell">
 						<HBox class="topBar" alignItems="Center" justifyContent="SpaceBetween">
 							<HBox class="brandBlock" alignItems="Center">
-								<Image src="https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg" width="3.5rem"/>
-								<VBox class="brandCopy"><Title text="Working Capital Position" level="H1" class="topTitle"/></VBox>
+								<Avatar initials="SM" displayShape="Square" displaySize="S" class="brandMark"/>
+								<VBox class="brandCopy"><Text text="SHYAM METALICS" class="brandName"/><Title text="Working Capital Position" level="H1" class="topTitle"/></VBox>
 							</HBox>
 							<SegmentedButton id="scenarioSelector" selectedKey="company" selectionChange="onScenarioChange" class="scenarioSwitch">
 								<items><SegmentedButtonItem key="company" text="Company-wide"/><SegmentedButtonItem key="profitCenter" text="Profit Center Wise"/></items>
@@ -126,17 +126,17 @@
 									<VBox class="bridgePlot"><core:HTML id="bridgeChart" content="{dashboard>/bridgeSvg}" preferDOM="false"/></VBox>
 								</VBox>
 								<VBox class="tableCard"><Title text="Working Capital Position (In Crores)" level="H3"/>
-									<table:Table id="positionTable" rows="{dashboard>/rows}" visibleRowCount="12" rowHeight="28" columnHeaderHeight="36" selectionMode="None"
+									<table:Table id="positionTable" rows="{dashboard>/rows}" visibleRowCount="15" rowHeight="28" columnHeaderHeight="36" selectionMode="None"
 										enableColumnReordering="false" width="100%" class="positionTable">
 										<table:rowSettingsTemplate><table:RowSettings highlight="{dashboard>highlight}"/></table:rowSettingsTemplate>
 										<table:columns>
-											<table:Column width="2.5rem" hAlign="Begin"><Label text="No."/>
+											<table:Column width="3rem" hAlign="Begin"><Label text="No."/>
 												<table:template><Text text="{dashboard>sr}"/></table:template>
 											</table:Column>
-											<table:Column width="12rem" hAlign="Begin"><Label text="Particulars"/>
+											<table:Column width="auto" hAlign="Begin"><Label text="Particulars"/>
 												<table:template><Text text="{dashboard>label}" wrapping="false"/></table:template>
 											</table:Column>
-											<table:Column width="5.5rem" hAlign="End"><Label text="Amount"/>
+											<table:Column width="6rem" hAlign="End"><Label text="Amount"/>
 												<table:template><ObjectNumber number="{dashboard>amount}" state="{dashboard>state}"/></table:template>
 											</table:Column>
 										</table:columns>

@@ -9,11 +9,16 @@
 
 :root {
     /* brand */
-    --wc-navy-900: #0b2342;
-    --wc-navy-800: #0f2f57;
-    --wc-navy-700: #154a7a;
-    --wc-primary: #1a64a8;
-    --wc-primary-soft: #e8f1fb;
+    --wc-navy-900: #0a1f33;
+    /* deep steel */
+    --wc-navy-800: #112e4a;
+    --wc-navy-700: #184668;
+    --wc-primary: #1b5a8c;
+    --wc-primary-soft: #e8f0f8;
+    --wc-accent: #ef7d00;
+    /* molten metal – Shyam Metalics accent */
+    --wc-accent-2: #ffb347;
+    --wc-accent-soft: #fff3e3;
     /* surfaces */
     --wc-bg: #f2f5f9;
     --wc-bg-2: #eaf0f6;
@@ -80,7 +85,7 @@ body,
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
-    background: radial-gradient(1200px 300px at 50% -80px, rgba(26, 100, 168, .08), transparent 70%), linear-gradient(180deg, #f6f9fc 0%, var(--wc-bg) 100%);
+    background: radial-gradient(1200px 300px at 50% -80px, rgba(239, 125, 0, .07), transparent 70%), linear-gradient(180deg, #f6f9fc 0%, var(--wc-bg) 100%);
 }
 
 .wcScroll::-webkit-scrollbar {
@@ -115,35 +120,48 @@ body,
     right: 0;
     top: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--wc-navy-800), var(--wc-primary) 55%, var(--wc-teal));
+    background: linear-gradient(90deg, var(--wc-navy-900), var(--wc-navy-700) 55%, var(--wc-accent));
 }
 
 .brandBlock {
-    gap: 1rem;
+    gap: .9rem;
     min-width: 0;
 }
 
-.topBar .sapMImg {
-    display: block;
-    height: 1.9rem;
-    width: auto;
-    object-fit: contain;
+.brandMark.sapFAvatar {
+    flex: 0 0 auto;
+    width: 2.6rem !important;
+    height: 2.6rem !important;
+    border-radius: 11px !important;
+    background: linear-gradient(135deg, var(--wc-navy-900) 0%, var(--wc-navy-700) 62%, var(--wc-accent) 160%) !important;
+    color: #fff !important;
+    font-weight: 800;
+    letter-spacing: .02em;
+    box-shadow: 0 4px 12px rgba(10, 31, 51, .28), inset 0 -3px 0 var(--wc-accent);
 }
 
 .brandCopy {
     justify-content: center;
-    height: 2rem;
-    padding-left: 1rem;
+    gap: .05rem;
+    padding-left: .9rem;
     border-left: 1px solid var(--wc-border-2);
+}
+
+.brandName {
+    color: var(--wc-accent) !important;
+    font-size: .66rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .16em;
+    line-height: .9rem;
 }
 
 .topTitle {
     margin: 0;
     color: var(--wc-navy-800) !important;
-    font-size: 1.2rem !important;
+    font-size: 1.15rem !important;
     font-weight: 700 !important;
     letter-spacing: .005em;
-    line-height: 1.5rem;
+    line-height: 1.35rem;
     white-space: nowrap;
 }
 
@@ -196,7 +214,7 @@ body,
 
 .scenarioSwitch .sapMSegBBtn.sapMSegBBtnSel {
     background: #fff !important;
-    box-shadow: 0 1px 3px rgba(15, 42, 74, .18), 0 4px 12px rgba(15, 42, 74, .08);
+    box-shadow: 0 1px 3px rgba(15, 42, 74, .18), 0 4px 12px rgba(15, 42, 74, .08), inset 0 -2px 0 var(--wc-accent);
 }
 
 .scenarioSwitch .sapMSegBBtn.sapMSegBBtnSel .sapMSegBBtnInner,
@@ -234,7 +252,7 @@ body,
     top: 0;
     bottom: 0;
     width: 4px;
-    background: linear-gradient(180deg, var(--wc-primary), var(--wc-teal));
+    background: linear-gradient(180deg, var(--wc-accent), var(--wc-accent-2));
 }
 
 .filterPanel .sapMPanelContent {
@@ -280,12 +298,12 @@ body,
 
 .filterField .sapMInputBase:hover .sapMInputBaseContentWrapper,
 .filterField .sapMSlt:hover {
-    border-color: var(--wc-primary);
+    border-color: var(--wc-accent);
 }
 
 .filterField .sapMInputBase.sapMFocus .sapMInputBaseContentWrapper {
-    border-color: var(--wc-primary);
-    box-shadow: 0 0 0 3px rgba(26, 100, 168, .15);
+    border-color: var(--wc-accent);
+    box-shadow: 0 0 0 3px rgba(239, 125, 0, .18);
 }
 
 
@@ -307,14 +325,14 @@ body,
 }
 
 .goButton .sapMBtnInner {
-    background: linear-gradient(135deg, var(--wc-primary) 0%, var(--wc-navy-700) 100%) !important;
+    background: linear-gradient(135deg, var(--wc-navy-700) 0%, var(--wc-navy-900) 100%) !important;
     border-color: transparent !important;
     color: #fff !important;
-    box-shadow: 0 4px 12px rgba(26, 100, 168, .32);
+    box-shadow: 0 4px 12px rgba(10, 31, 51, .30), inset 0 -2px 0 var(--wc-accent);
 }
 
 .goButton:hover .sapMBtnInner {
-    box-shadow: 0 6px 16px rgba(26, 100, 168, .42);
+    box-shadow: 0 6px 16px rgba(10, 31, 51, .40), inset 0 -2px 0 var(--wc-accent);
     filter: brightness(1.06);
 }
 
@@ -335,14 +353,14 @@ body,
 }
 
 .exportButton .sapMBtnInner {
-    border: 1px solid #bcd3ea !important;
-    background: var(--wc-primary-soft) !important;
-    color: var(--wc-primary) !important;
+    border: 1px solid #f3c68f !important;
+    background: var(--wc-accent-soft) !important;
+    color: #b85d00 !important;
     font-size: .74rem;
 }
 
 .exportButton:hover .sapMBtnInner {
-    background: var(--wc-primary) !important;
+    background: var(--wc-accent) !important;
     color: #fff !important;
 }
 
@@ -511,7 +529,7 @@ body,
     bottom: 15%;
     width: 3px;
     border-radius: 3px;
-    background: linear-gradient(180deg, var(--wc-primary), var(--wc-teal));
+    background: linear-gradient(180deg, var(--wc-accent), var(--wc-accent-2));
 }
 
 .sectionHeading {
@@ -616,7 +634,7 @@ body,
 
 .sapMFlexBox.detailRow {
     display: grid;
-    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.7fr) minmax(24rem, 1fr);
     gap: var(--wc-gap);
     align-items: stretch;
     margin-top: 0;
@@ -624,18 +642,29 @@ body,
 
 .bridgeCard,
 .tableCard {
+    display: flex;
+    flex-direction: column;
     flex: none;
-    height: 28rem;
-    min-height: 28rem;
-}
-
-.bridgePlot {
-    width: 100%;
-    height: 24rem;
+    height: auto;
     min-height: 0;
 }
 
-.bridgePlot .sapUiCoreHTML {
+
+/* bridge card stretches to the table card's height; the SVG is absolutely
+   positioned so it fills that area and never changes the card's own height */
+
+.bridgePlot {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 22rem;
+}
+
+.bridgePlot .sapUiCoreHTML,
+.bridgePlot > div:not(.sapUiHidden) {
+    position: absolute;
+    left: 0;
+    top: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -645,6 +674,15 @@ body,
     display: block;
     width: 100%;
     height: 100%;
+}
+
+
+/* svg sitting directly in the card (no wrapper) is taken out of the flow */
+
+.bridgePlot > svg {
+    position: absolute;
+    left: 0;
+    top: 0;
 }
 
 
@@ -771,8 +809,8 @@ body,
 }
 
 .profitCenterSort .sapMSegBBtnSel .sapMSegBBtnInner {
-    background: var(--wc-primary) !important;
-    border-color: var(--wc-primary) !important;
+    background: var(--wc-navy-800) !important;
+    border-color: var(--wc-navy-800) !important;
     color: #fff !important;
     font-weight: 700;
 }
@@ -1089,16 +1127,8 @@ body,
     .sapMFlexBox.chartRow {
         grid-template-columns: minmax(0, 1fr);
     }
-    .bridgeCard,
-    .tableCard {
-        height: 27rem;
-        min-height: 27rem;
-    }
     .bridgePlot {
-        height: 23rem;
-    }
-    .positionTable {
-        height: 24rem !important;
+        min-height: 20rem;
     }
     .topBar {
         padding: 0 .8rem;

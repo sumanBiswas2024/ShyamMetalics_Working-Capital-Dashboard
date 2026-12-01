@@ -51,7 +51,7 @@
 		<VBox class="profitCenterMatrixCard">
 			<HBox class="sectionHeading matrixHeading" alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
 				<VBox><Title text="Working Capital Position – Profit Center Wise (In Crores)" level="H3"/><Text text="Detailed balances by profit center and total" class="matrixSubtitle"/></VBox><Button text="Export to Excel" type="Transparent" icon="sap-icon://excel-attachment" press="onExportProfitCenter" class="exportButton"/></HBox>
-			<table:Table id="profitCenterPositionTable" rows="{dashboard>/profitCenterPositionRows}" visibleRowCount="12" rowHeight="28"
+			<table:Table id="profitCenterPositionTable" rows="{dashboard>/profitCenterPositionRows}" visibleRowCount="15" rowHeight="28"
 				columnHeaderHeight="42" fixedColumnCount="1" selectionMode="None" enableColumnReordering="false" width="100%"
 				class="positionTable profitCenterMatrix">
 				<table:rowSettingsTemplate><table:RowSettings highlight="{dashboard>highlight}"/></table:rowSettingsTemplate>
